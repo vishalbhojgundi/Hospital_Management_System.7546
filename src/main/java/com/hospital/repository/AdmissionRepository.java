@@ -1,4 +1,9 @@
 package com.hospital.repository;
 
-public class AdmissionRepository {
+import com.hospital.entity.Admission;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface AdmissionRepository extends JpaRepository<Admission, Long> {
 }
