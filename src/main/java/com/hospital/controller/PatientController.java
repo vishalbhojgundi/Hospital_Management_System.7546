@@ -1,3 +1,4 @@
+
 package com.hospital.controller;
 
 import com.hospital.entity.Patient;
@@ -16,44 +17,64 @@ public class PatientController {
 
     private final PatientService patientService;
 
+    // Constructor injection
     public PatientController(PatientService patientService) {
         this.patientService = patientService;
     }
 
-    // Add patient
+    // 1. Add a new patient
     @PostMapping
-    public ResponseEntity<Patient> addPatient(@RequestBody Patient patient) {
+    public ResponseEntity<Patient> addPatient(
+            @RequestBody Patient patient) {
+
         Patient savedPatient = patientService.savePatient(patient);
-        return new ResponseEntity<>(savedPatient, HttpStatus.CREATED);
+
+        return new ResponseEntity<>(
+                savedPatient,
+                HttpStatus.CREATED
+        );
     }
 
-    // Get all patients
+    // 2. Get all patients
     @GetMapping
     public ResponseEntity<List<Patient>> getAllPatients() {
-        return ResponseEntity.ok(patientService.getAllPatients());
+
+        List<Patient> patients = patientService.getAllPatients();
+
+        return ResponseEntity.ok(patients);
     }
 
-    // Get patient by ID
+    // 3. Get patient by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Patient> getPatientById(@PathVariable Long id) {
-        return ResponseEntity.ok(patientService.getPatientById(id));
+    public ResponseEntity<Patient> getPatientById(
+            @PathVariable Long id) {
+
+        Patient patient = patientService.getPatientById(id);
+
+        return ResponseEntity.ok(patient);
     }
 
-    // Update patient
+    // 4. Update patient
     @PutMapping("/{id}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable Long id,
             @RequestBody Patient patient) {
 
-        return ResponseEntity.ok(
-                patientService.updatePatient(id, patient)
-        );
+        Patient updatedPatient =
+                patientService.updatePatient(id, patient);
+
+        return ResponseEntity.ok(updatedPatient);
     }
 
-    // Delete patient
+    // 5. Delete patient
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deletePatient(@PathVariable Long id) {
+    public ResponseEntity<String> deletePatient(
+            @PathVariable Long id) {
+
         patientService.deletePatient(id);
-        return ResponseEntity.ok("Patient deleted successfully!");
+
+        return ResponseEntity.ok(
+                "Patient deleted successfully!"
+        );
     }
 }
