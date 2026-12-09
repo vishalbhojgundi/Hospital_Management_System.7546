@@ -21,46 +21,50 @@ public class DoctorController {
         this.doctorService = doctorService;
     }
 
-    // Add doctor
-    @PostMapping
-    public ResponseEntity<Doctor> addDoctor(@RequestBody Doctor doctor) {
-
-        Doctor savedDoctor = doctorService.saveDoctor(doctor);
-
-        return new ResponseEntity<>(savedDoctor, HttpStatus.CREATED);
-    }
-
-    // Get all doctors
+    // 1. Get all doctors
     @GetMapping
     public ResponseEntity<List<Doctor>> getAllDoctors() {
 
-        return ResponseEntity.ok(doctorService.getAllDoctors());
+        List<Doctor> doctors = doctorService.getAllDoctors();
+
+        return ResponseEntity.ok(doctors);
     }
 
-    // Get doctor by ID
+    // 2. Get doctor by ID
     @GetMapping("/{id}")
     public ResponseEntity<Doctor> getDoctorById(@PathVariable Long id) {
 
-        return ResponseEntity.ok(doctorService.getDoctorById(id));
+        Doctor doctor = doctorService.getDoctorById(id);
+
+        return ResponseEntity.ok(doctor);
     }
 
-    // Update doctor
+    // 3. Add a new doctor
+    @PostMapping
+    public ResponseEntity<Doctor> addDoctor(@RequestBody Doctor doctor) {
+
+        Doctor savedDoctor = doctorService.addDoctor(doctor);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedDoctor);
+    }
+
+    // 4. Update doctor
     @PutMapping("/{id}")
     public ResponseEntity<Doctor> updateDoctor(
             @PathVariable Long id,
             @RequestBody Doctor doctor) {
 
-        return ResponseEntity.ok(
-                doctorService.updateDoctor(id, doctor)
-        );
+        Doctor updatedDoctor = doctorService.updateDoctor(id, doctor);
+
+        return ResponseEntity.ok(updatedDoctor);
     }
 
-    // Delete doctor
+    // 5. Delete doctor
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteDoctor(@PathVariable Long id) {
 
         doctorService.deleteDoctor(id);
 
-        return ResponseEntity.ok("Doctor deleted successfully!");
+        return ResponseEntity.ok("Doctor deleted successfully");
     }
 }

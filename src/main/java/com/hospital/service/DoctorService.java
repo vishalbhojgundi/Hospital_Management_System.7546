@@ -3,6 +3,7 @@ package com.hospital.service;
 
 import com.hospital.entity.Doctor;
 import com.hospital.repository.DoctorRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,24 +17,24 @@ public class DoctorService {
         this.doctorRepository = doctorRepository;
     }
 
-    // Add a new doctor
-    public Doctor saveDoctor(Doctor doctor) {
-        return doctorRepository.save(doctor);
-    }
-
-    // Get all doctors
+    // 1. Get all doctors
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findAll();
     }
 
-    // Get doctor by ID
+    // 2. Get doctor by ID
     public Doctor getDoctorById(Long id) {
         return doctorRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Doctor not found with ID: " + id));
     }
 
-    // Update doctor
+    // 3. Add a new doctor
+    public Doctor addDoctor(Doctor doctor) {
+        return doctorRepository.save(doctor);
+    }
+
+    // 4. Update doctor
     public Doctor updateDoctor(Long id, Doctor updatedDoctor) {
 
         Doctor existingDoctor = getDoctorById(id);
@@ -52,11 +53,9 @@ public class DoctorService {
         return doctorRepository.save(existingDoctor);
     }
 
-    // Delete doctor
+    // 5. Delete doctor
     public void deleteDoctor(Long id) {
-
         Doctor doctor = getDoctorById(id);
-
         doctorRepository.delete(doctor);
     }
 }

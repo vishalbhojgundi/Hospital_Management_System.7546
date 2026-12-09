@@ -1,9 +1,18 @@
+
 package com.hospital.service;
 
-import com.hospital.repository.*;
+import com.hospital.repository.PatientRepository;
+import com.hospital.repository.DoctorRepository;
+import com.hospital.repository.AppointmentRepository;
+import com.hospital.repository.AdmissionRepository;
+import com.hospital.repository.RoomRepository;
+import com.hospital.repository.StaffRepository;
+import com.hospital.repository.MedicineRepository;
+import com.hospital.repository.BillRepository;
+
 import org.springframework.stereotype.Service;
 
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 
 @Service
@@ -11,42 +20,46 @@ public class DashboardService {
 
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
-    private final StaffRepository staffRepository;
-    private final RoomRepository roomRepository;
     private final AppointmentRepository appointmentRepository;
     private final AdmissionRepository admissionRepository;
+    private final RoomRepository roomRepository;
+    private final StaffRepository staffRepository;
     private final MedicineRepository medicineRepository;
+    private final BillRepository billRepository;
 
     public DashboardService(
             PatientRepository patientRepository,
             DoctorRepository doctorRepository,
-            StaffRepository staffRepository,
-            RoomRepository roomRepository,
             AppointmentRepository appointmentRepository,
             AdmissionRepository admissionRepository,
-            MedicineRepository medicineRepository) {
+            RoomRepository roomRepository,
+            StaffRepository staffRepository,
+            MedicineRepository medicineRepository,
+            BillRepository billRepository) {
 
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;
-        this.staffRepository = staffRepository;
-        this.roomRepository = roomRepository;
         this.appointmentRepository = appointmentRepository;
         this.admissionRepository = admissionRepository;
+        this.roomRepository = roomRepository;
+        this.staffRepository = staffRepository;
         this.medicineRepository = medicineRepository;
+        this.billRepository = billRepository;
     }
 
-    public Map<String, Long> getDashboardStatistics() {
+    public Map<String, Object> getDashboardSummary() {
 
-        Map<String, Long> statistics = new LinkedHashMap<>();
+        Map<String, Object> summary = new HashMap<>();
 
-        statistics.put("totalPatients", patientRepository.count());
-        statistics.put("totalDoctors", doctorRepository.count());
-        statistics.put("totalStaff", staffRepository.count());
-        statistics.put("totalRooms", roomRepository.count());
-        statistics.put("totalAppointments", appointmentRepository.count());
-        statistics.put("totalAdmissions", admissionRepository.count());
-        statistics.put("totalMedicines", medicineRepository.count());
+        summary.put("totalPatients", patientRepository.count());
+        summary.put("totalDoctors", doctorRepository.count());
+        summary.put("totalAppointments", appointmentRepository.count());
+        summary.put("totalAdmissions", admissionRepository.count());
+        summary.put("totalRooms", roomRepository.count());
+        summary.put("totalStaff", staffRepository.count());
+        summary.put("totalMedicines", medicineRepository.count());
+        summary.put("totalBills", billRepository.count());
 
-        return statistics;
+        return summary;
     }
 }
