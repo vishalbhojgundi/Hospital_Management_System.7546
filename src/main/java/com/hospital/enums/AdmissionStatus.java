@@ -1,4 +1,7 @@
 package com.hospital.enums;
 
-public class AdmissionStatus {
+public enum AdmissionStatus {
+    ADMITTED,
+    DISCHARGED,
+    CANCELLED
 }

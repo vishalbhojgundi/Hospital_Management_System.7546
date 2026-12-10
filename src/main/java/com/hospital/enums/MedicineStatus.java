@@ -1,4 +1,8 @@
 package com.hospital.enums;
 
-public class MedicineStatus {
+public enum MedicineStatus {
+    AVAILABLE,
+    OUT_OF_STOCK,
+    EXPIRED,
+    DISCONTINUED
 }

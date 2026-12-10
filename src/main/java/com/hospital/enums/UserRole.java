@@ -1,4 +1,9 @@
 package com.hospital.enums;
 
-public class UserRole {
+public enum UserRole {
+    ADMIN,
+    DOCTOR,
+    STAFF,
+    RECEPTIONIST,
+    PATIENT
 }

@@ -1,4 +1,7 @@
 package com.hospital.enums;
 
-public class RoomStatus {
+public enum RoomStatus {
+    AVAILABLE,
+    OCCUPIED,
+    MAINTENANCE
 }

@@ -1,4 +1,9 @@
 package com.hospital.enums;
 
-public class PaymentStatus {
+public enum PaymentStatus {
+    PENDING,
+    PAID,
+    PARTIALLY_PAID,
+    FAILED,
+    REFUNDED
 }
