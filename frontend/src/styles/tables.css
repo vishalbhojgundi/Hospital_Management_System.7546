@@ -1,0 +1,101 @@
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+thead {
+    background: #f1f5f9;
+}
+
+th {
+    padding: 15px;
+    text-align: left;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+td {
+    padding: 14px 15px;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+td button {
+    padding: 7px 11px;
+    margin: 2px;
+    border-radius: 5px;
+    color: #ffffff;
+    background: #2563eb;
+    font-size: 12px;
+}
+
+td button:hover {
+    background: #1d4ed8;
+}
+
+td button:last-child {
+    background: #dc2626;
+}
+
+td button:last-child:hover {
+    background: #b91c1c;
+}
+
+.search-bar {
+    width: 100%;
+    max-width: 350px;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    margin-top: 15px;
+}
+
+.search-bar:focus {
+    border-color: #2563eb;
+}
+
+.empty-state {
+    padding: 35px;
+    text-align: center;
+    color: #64748b;
+}
+
+.not-found {
+    text-align: center;
+    padding: 100px 20px;
+}
+
+.not-found h1 {
+    font-size: 90px;
+    color: #2563eb;
+}
+
+.not-found h2 {
+    margin: 15px 0;
+}
+
+.not-found button {
+    background: #2563eb;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 7px;
+    margin-top: 20px;
+}

@@ -1,12 +1,11 @@
 
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const Login = () => {
-    const { login } = useAuth();
+export default function Login() {
     const navigate = useNavigate();
+    const { login } = useAuth();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -33,45 +32,47 @@ const Login = () => {
     };
 
     return (
-        <div className="login-page">
-            <div className="login-card">
-                <img
-                    src="/hospital-logo.png"
-                    alt="Hospital Logo"
-                    className="login-logo"
-                />
+        <div className="login-card">
+            <img
+                src="/hospital-logo.png"
+                alt="Hospital Logo"
+                className="login-logo"
+            />
 
-                <h2>Hospital Management System</h2>
-                <p>Please login to continue</p>
+            <h1>Hospital Management System</h1>
+            <p className="login-subtitle">
+                Welcome back! Please login to continue.
+            </p>
 
-                {error && <div className="error-message">{error}</div>}
+            {error && <div className="login-error">{error}</div>}
 
-                <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit}>
+                <div className="form-group">
                     <label>Email Address</label>
                     <input
                         type="email"
+                        placeholder="Enter your email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter your email"
                         required
                     />
+                </div>
 
+                <div className="form-group">
                     <label>Password</label>
                     <input
                         type="password"
+                        placeholder="Enter your password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
                         required
                     />
+                </div>
 
-                    <button type="submit" disabled={loading}>
-                        {loading ? "Logging in..." : "Login"}
-                    </button>
-                </form>
-            </div>
+                <button type="submit" disabled={loading}>
+                    {loading ? "Logging in..." : "Login"}
+                </button>
+            </form>
         </div>
     );
-};
-
-export default Login;
+}

@@ -1,0 +1,158 @@
+.form-container {
+    width: 100%;
+    max-width: 750px;
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    margin-top: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+.form-container label,
+.form-group label {
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.form-container input,
+.form-container select,
+.form-container textarea,
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #1e293b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-container input:focus,
+.form-container select:focus,
+.form-container textarea:focus,
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.form-container textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-container button,
+.form-group button {
+    background: #2563eb;
+    color: #ffffff;
+    padding: 11px 20px;
+    border-radius: 7px;
+    font-weight: 600;
+    margin: 8px 8px 0 0;
+    transition: 0.2s;
+}
+
+.form-container button:hover {
+    background: #1d4ed8;
+}
+
+.form-container button[type="button"] {
+    background: #64748b;
+}
+
+.form-container button[type="button"]:hover {
+    background: #475569;
+}
+
+button[type="submit"] {
+    background: #2563eb;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 7px;
+}
+
+button[type="submit"]:hover {
+    background: #1d4ed8;
+}
+
+@media (max-width: 600px) {
+    .form-container {
+        padding: 18px;
+    }
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 38px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.10);
+    text-align: center;
+}
+
+.login-logo {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    margin-bottom: 18px;
+}
+
+.login-card h1 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.login-subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.login-card form {
+    text-align: left;
+}
+
+.login-card .form-group {
+    margin-bottom: 20px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 13px;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.login-card button:hover {
+    background: #1d4ed8;
+}
+
+.login-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
