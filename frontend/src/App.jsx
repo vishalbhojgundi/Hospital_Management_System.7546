@@ -9,6 +9,7 @@ import {
 import ProtectedRoute from "./components/ProtectedRoute";
 import MainLayout from "./layout/MainLayout";
 import AuthLayout from "./layout/AuthLayout";
+import EditAppointment from "./pages/EditAppointment";
 
 // Pages
 import Login from "./pages/Login";
@@ -68,6 +69,9 @@ function App() {
                         {/* Appointment routes */}
                         <Route path="/appointments" element={<Appointments />} />
                         <Route path="/appointments/add" element={<AddAppointment />} />
+                        <Route path="/appointments" element={<Appointments />} />
+                        <Route path="/appointments/add" element={<AddAppointment />} />
+                        <Route path="/appointments/edit/:id" element={<EditAppointment />} />
 
                         {/* Other modules */}
                         <Route path="/admissions" element={<Admissions />} />
