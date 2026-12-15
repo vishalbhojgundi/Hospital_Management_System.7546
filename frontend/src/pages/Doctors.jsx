@@ -11,16 +11,22 @@ export default function Doctors() {
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
-    const loadDoctors = async () => {
-        try {
-            const response = await doctorService.getAll();
-            setDoctors(response.data);
-        } catch (error) {
-            alert("Unable to load doctors.");
-        } finally {
-            setLoading(false);
-        }
-    };
+
+const loadDoctors = async () => {
+    try {
+        const doctorsData = await doctorService.getAll();
+
+        setDoctors(Array.isArray(doctorsData) ? doctorsData : []);
+
+    } catch (error) {
+        console.error("Doctors API Error:", error);
+        alert("Unable to load doctors. Please check the backend.");
+        setDoctors([]);
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     useEffect(() => {
         loadDoctors();

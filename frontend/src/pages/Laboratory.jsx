@@ -9,7 +9,7 @@ export default function Laboratory() {
 
     useEffect(() => {
         laboratoryService.getAll()
-            .then((response) => setTests(response.data))
+            .then((data) => setTests(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load laboratory tests."))
             .finally(() => setLoading(false));
     }, []);

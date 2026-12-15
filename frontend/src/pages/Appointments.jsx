@@ -11,16 +11,24 @@ export default function Appointments() {
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
-    const loadAppointments = async () => {
-        try {
-            const response = await appointmentService.getAll();
-            setAppointments(response.data);
-        } catch {
-            alert("Unable to load appointments.");
-        } finally {
-            setLoading(false);
-        }
-    };
+
+const loadAppointments = async () => {
+    try {
+        const appointmentsData = await appointmentService.getAll();
+
+        setAppointments(
+            Array.isArray(appointmentsData) ? appointmentsData : []
+        );
+
+    } catch (error) {
+        console.error("Appointments API Error:", error);
+        alert("Unable to load appointments. Please check the backend.");
+        setAppointments([]);
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     useEffect(() => {
         loadAppointments();

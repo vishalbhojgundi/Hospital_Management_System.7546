@@ -9,7 +9,7 @@ export default function Rooms() {
 
     useEffect(() => {
         roomService.getAll()
-            .then((response) => setRooms(response.data))
+            .then((data) => setRooms(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load rooms."))
             .finally(() => setLoading(false));
     }, []);

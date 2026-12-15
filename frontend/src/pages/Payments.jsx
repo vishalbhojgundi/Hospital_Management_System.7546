@@ -9,7 +9,7 @@ export default function Payments() {
 
     useEffect(() => {
         paymentService.getAll()
-            .then((response) => setPayments(response.data))
+            .then((data) => setPayments(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load payments."))
             .finally(() => setLoading(false));
     }, []);

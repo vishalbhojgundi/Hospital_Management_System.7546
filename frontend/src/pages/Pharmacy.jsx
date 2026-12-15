@@ -9,7 +9,7 @@ export default function Pharmacy() {
 
     useEffect(() => {
         pharmacyService.getAll()
-            .then((response) => setMedicines(response.data))
+            .then((data) => setMedicines(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load medicines."))
             .finally(() => setLoading(false));
     }, []);

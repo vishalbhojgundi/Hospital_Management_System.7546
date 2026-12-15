@@ -9,7 +9,7 @@ export default function MedicalRecords() {
 
     useEffect(() => {
         medicalRecordService.getAll()
-            .then((response) => setRecords(response.data))
+            .then((data) => setRecords(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load medical records."))
             .finally(() => setLoading(false));
     }, []);

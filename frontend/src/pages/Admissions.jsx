@@ -8,8 +8,8 @@ export default function Admissions() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        admissionService.getAll()
-            .then((response) => setAdmissions(response.data))
+       admissionService.getAll()
+           .then((data) => setAdmissions(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load admissions."))
             .finally(() => setLoading(false));
     }, []);

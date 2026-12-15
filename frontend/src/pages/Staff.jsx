@@ -9,7 +9,7 @@ export default function Staff() {
 
     useEffect(() => {
         staffService.getAll()
-            .then((response) => setStaff(response.data))
+            .then((data) => setStaff(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load staff records."))
             .finally(() => setLoading(false));
     }, []);

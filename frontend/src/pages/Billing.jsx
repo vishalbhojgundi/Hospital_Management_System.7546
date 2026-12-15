@@ -9,7 +9,7 @@ export default function Billing() {
 
     useEffect(() => {
         billingService.getAll()
-            .then((response) => setBills(response.data))
+            .then((data) => setBills(Array.isArray(data) ? data : []))
             .catch(() => alert("Unable to load bills."))
             .finally(() => setLoading(false));
     }, []);

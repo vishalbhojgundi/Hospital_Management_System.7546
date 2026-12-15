@@ -1,72 +1,195 @@
+
+/* ================================
+   MAIN APPLICATION LAYOUT
+================================ */
+
 .main-layout {
     display: flex;
     min-height: 100vh;
+    width: 100%;
+    background: #f5f7fb;
 }
+
+/* ================================
+   SIDEBAR
+================================ */
 
 .sidebar {
     width: 250px;
     min-width: 250px;
+    min-height: 100vh;
     background: #14213d;
     color: #ffffff;
-    min-height: 100vh;
-    padding: 22px 14px;
+    padding: 24px 14px;
 }
 
-.sidebar h2,
-.sidebar .logo {
+.sidebar-heading {
+    padding: 0 12px 25px;
+}
+
+.sidebar-heading h3 {
     color: #ffffff;
-    margin-bottom: 30px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .sidebar a,
-.sidebar .nav-link {
+.sidebar .nav-link,
+.sidebar .sidebar-link {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 12px 14px;
-    margin-bottom: 6px;
     border-radius: 8px;
     color: #cbd5e1;
-    transition: 0.2s;
+    font-size: 14px;
+    transition: background 0.2s ease;
 }
 
 .sidebar a:hover,
-.sidebar .nav-link:hover,
+.sidebar .sidebar-link:hover,
 .sidebar a.active,
-.sidebar .nav-link.active {
+.sidebar .sidebar-link.active {
     background: #2563eb;
     color: #ffffff;
 }
 
+/* ================================
+   MAIN CONTENT
+================================ */
+
 .main-content {
     flex: 1;
     min-width: 0;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
 
-.navbar {
-    min-height: 70px;
+/* ================================
+   NAVBAR
+================================ */
+
+.top-navbar {
+    min-height: 76px;
+    width: 100%;
     background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
+    padding: 12px 28px;
+
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 15px 28px;
+    justify-content: space-between;
+    gap: 20px;
 }
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.navbar-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.navbar-brand h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #172554;
+    margin: 0;
+}
+
+.navbar-brand span {
+    display: block;
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.logout-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.logout-button:hover {
+    background: #dbeafe;
+}
+
+/* ================================
+   PAGE CONTENT
+================================ */
 
 .page-content {
     flex: 1;
+    width: 100%;
     padding: 28px;
 }
 
-.footer {
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
-    padding: 18px;
-    text-align: center;
+.page-container {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    font-size: 27px;
+    font-weight: 700;
+    color: #172554;
+}
+
+.page-header p {
+    margin-top: 6px;
     color: #64748b;
 }
+
+/* ================================
+   FOOTER
+================================ */
+
+.app-footer {
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    padding: 16px 25px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* ================================
+   AUTHENTICATION LAYOUT
+================================ */
 
 .auth-layout {
     min-height: 100vh;
@@ -82,7 +205,12 @@
     max-width: 450px;
 }
 
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
 @media (max-width: 768px) {
+
     .main-layout {
         flex-direction: column;
     }
@@ -93,11 +221,42 @@
         min-height: auto;
     }
 
-    .page-content {
-        padding: 16px;
+    .sidebar-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .navbar {
-        padding: 15px;
+    .top-navbar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    .page-content {
+        padding: 18px 14px;
+    }
+
+    .page-header h1 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .navbar-brand h2 {
+        font-size: 15px;
+    }
+
+    .navbar-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .navbar-user {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .sidebar-navigation {
+        grid-template-columns: 1fr;
     }
 }
