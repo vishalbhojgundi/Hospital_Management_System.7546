@@ -20,9 +20,8 @@ public class Appointment {
     @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;
 
-    @Column(nullable = false)
+    @Column(name = "appointment_date_time", nullable = false)
     private LocalDateTime appointmentDateTime;
-
     @Column(length = 500)
     private String reason;
 
