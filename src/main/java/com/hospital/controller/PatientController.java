@@ -1,7 +1,10 @@
+
 package com.hospital.controller;
 
 import com.hospital.entity.Patient;
 import com.hospital.service.PatientService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,30 +23,43 @@ public class PatientController {
         this.patientService = patientService;
     }
 
-    // Add a new patient
+    // Add patient
     @PostMapping
-    public ResponseEntity<Patient> savePatient(@RequestBody Patient patient) {
+    public ResponseEntity<Patient> savePatient(
+            @Valid @RequestBody Patient patient) {
+
         Patient savedPatient = patientService.savePatient(patient);
-        return new ResponseEntity<>(savedPatient, HttpStatus.CREATED);
+
+        return new ResponseEntity<>(
+                savedPatient,
+                HttpStatus.CREATED
+        );
     }
 
     // Get all patients
     @GetMapping
     public ResponseEntity<List<Patient>> getAllPatients() {
-        return ResponseEntity.ok(patientService.getAllPatients());
+
+        return ResponseEntity.ok(
+                patientService.getAllPatients()
+        );
     }
 
     // Get patient by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Patient> getPatientById(@PathVariable Long id) {
-        return ResponseEntity.ok(patientService.getPatientById(id));
+    public ResponseEntity<Patient> getPatientById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                patientService.getPatientById(id)
+        );
     }
 
     // Update patient
     @PutMapping("/{id}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable Long id,
-            @RequestBody Patient patient) {
+            @Valid @RequestBody Patient patient) {
 
         return ResponseEntity.ok(
                 patientService.updatePatient(id, patient)
@@ -52,8 +68,11 @@ public class PatientController {
 
     // Delete patient
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePatient(@PathVariable Long id) {
+    public ResponseEntity<Void> deletePatient(
+            @PathVariable Long id) {
+
         patientService.deletePatient(id);
+
         return ResponseEntity.noContent().build();
     }
 }
