@@ -1,7 +1,12 @@
+
 package com.hospital.controller;
 
-import com.hospital.entity.Bill;
+import com.hospital.dto.BillRequest;
+import com.hospital.dto.BillResponse;
 import com.hospital.service.BillingService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,29 +25,33 @@ public class BillingController {
     }
 
     @PostMapping
-    public ResponseEntity<Bill> saveBill(@RequestBody Bill bill) {
-        return new ResponseEntity<>(billingService.saveBill(bill), HttpStatus.CREATED);
+    public ResponseEntity<BillResponse> create(
+            @Valid @RequestBody BillRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(billingService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<Bill>> getAllBills() {
-        return ResponseEntity.ok(billingService.getAllBills());
+    public ResponseEntity<List<BillResponse>> getAll() {
+        return ResponseEntity.ok(billingService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Bill> getBillById(@PathVariable Long id) {
-        return ResponseEntity.ok(billingService.getBillById(id));
+    public ResponseEntity<BillResponse> getById(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(billingService.getById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Bill> updateBill(
-            @PathVariable Long id, @RequestBody Bill bill) {
-        return ResponseEntity.ok(billingService.updateBill(id, bill));
+    public ResponseEntity<BillResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody BillRequest request) {
+        return ResponseEntity.ok(billingService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBill(@PathVariable Long id) {
-        billingService.deleteBill(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        billingService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

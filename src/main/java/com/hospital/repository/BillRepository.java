@@ -1,3 +1,4 @@
+
 package com.hospital.repository;
 
 import com.hospital.entity.Bill;
@@ -6,4 +7,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface BillRepository extends JpaRepository<Bill, Long> {
+
+    boolean existsByBillNumber(String billNumber);
+
+    boolean existsByBillNumberAndIdNot(String billNumber, Long id);
 }
