@@ -1,7 +1,9 @@
+
 package com.hospital.controller;
 
 import com.hospital.entity.Room;
 import com.hospital.service.RoomService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +23,8 @@ public class RoomController {
 
     @PostMapping
     public ResponseEntity<Room> saveRoom(@RequestBody Room room) {
-        return new ResponseEntity<>(roomService.saveRoom(room), HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(roomService.saveRoom(room));
     }
 
     @GetMapping
@@ -36,7 +39,8 @@ public class RoomController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Room> updateRoom(
-            @PathVariable Long id, @RequestBody Room room) {
+            @PathVariable Long id,
+            @RequestBody Room room) {
         return ResponseEntity.ok(roomService.updateRoom(id, room));
     }
 

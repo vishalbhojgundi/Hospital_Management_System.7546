@@ -1,7 +1,12 @@
+
 package com.hospital.controller;
 
-import com.hospital.entity.LabTest;
+import com.hospital.dto.LabTestRequest;
+import com.hospital.dto.LabTestResponse;
 import com.hospital.service.LabTestService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,29 +25,37 @@ public class LabTestController {
     }
 
     @PostMapping
-    public ResponseEntity<LabTest> saveLabTest(@RequestBody LabTest labTest) {
-        return new ResponseEntity<>(
-                labTestService.saveLabTest(labTest), HttpStatus.CREATED);
+    public ResponseEntity<LabTestResponse> createLabTest(
+            @Valid @RequestBody LabTestRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(labTestService.createLabTest(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<LabTest>> getAllLabTests() {
+    public ResponseEntity<List<LabTestResponse>> getAllLabTests() {
         return ResponseEntity.ok(labTestService.getAllLabTests());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<LabTest> getLabTestById(@PathVariable Long id) {
+    public ResponseEntity<LabTestResponse> getLabTestById(
+            @PathVariable Long id) {
+
         return ResponseEntity.ok(labTestService.getLabTestById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<LabTest> updateLabTest(
-            @PathVariable Long id, @RequestBody LabTest labTest) {
-        return ResponseEntity.ok(labTestService.updateLabTest(id, labTest));
+    public ResponseEntity<LabTestResponse> updateLabTest(
+            @PathVariable Long id,
+            @Valid @RequestBody LabTestRequest request) {
+
+        return ResponseEntity.ok(
+                labTestService.updateLabTest(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteLabTest(@PathVariable Long id) {
+
         labTestService.deleteLabTest(id);
         return ResponseEntity.noContent().build();
     }
