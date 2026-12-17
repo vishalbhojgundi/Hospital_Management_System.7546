@@ -1,0 +1,233 @@
+
+.medical-records-page {
+    width: 100%;
+}
+
+.mr-primary-btn,
+.mr-cancel-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 17px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.mr-primary-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.mr-primary-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.mr-cancel-btn {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.mr-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0;
+}
+
+.mr-summary-card {
+    background: white;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mr-summary-card span {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.mr-summary-card strong {
+    color: #1e293b;
+    font-size: 28px;
+}
+
+.mr-toolbar {
+    margin-bottom: 18px;
+}
+
+.mr-toolbar input {
+    width: min(100%, 420px);
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+}
+
+.mr-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.mr-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.mr-table th,
+.mr-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 14px;
+}
+
+.mr-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+}
+
+.mr-table td {
+    color: #334155;
+}
+
+.mr-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.mr-actions button {
+    border: 0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    cursor: pointer;
+    background: #e0ecff;
+    color: #1d4ed8;
+}
+
+.mr-actions .mr-delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.mr-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: #64748b !important;
+}
+
+.mr-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, .55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.mr-modal {
+    width: min(700px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.mr-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.mr-modal-header h2 {
+    margin: 0;
+    font-size: 21px;
+    color: #1e293b;
+}
+
+.mr-modal-header button {
+    border: 0;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.mr-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.mr-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mr-form-grid input,
+.mr-form-grid select,
+.mr-form-grid textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 10px;
+    font: inherit;
+    font-weight: 400;
+}
+
+.mr-form-grid textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.mr-full-width {
+    grid-column: 1 / -1;
+}
+
+.mr-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.mr-error {
+    color: #b91c1c;
+    font-size: 14px;
+    margin-top: 14px;
+}
+
+@media (max-width: 650px) {
+    .mr-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .mr-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mr-full-width {
+        grid-column: auto;
+    }
+
+    .mr-modal {
+        padding: 17px;
+    }
+}

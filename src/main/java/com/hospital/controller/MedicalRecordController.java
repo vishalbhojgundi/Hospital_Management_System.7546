@@ -1,7 +1,10 @@
+
 package com.hospital.controller;
 
-import com.hospital.entity.MedicalRecord;
+import com.hospital.dto.MedicalRecordRequest;
+import com.hospital.dto.MedicalRecordResponse;
 import com.hospital.service.MedicalRecordService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,33 +23,33 @@ public class MedicalRecordController {
     }
 
     @PostMapping
-    public ResponseEntity<MedicalRecord> saveMedicalRecord(
-            @RequestBody MedicalRecord record) {
-        return new ResponseEntity<>(
-                medicalRecordService.saveMedicalRecord(record), HttpStatus.CREATED);
+    public ResponseEntity<MedicalRecordResponse> create(
+            @Valid @RequestBody MedicalRecordRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(medicalRecordService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<MedicalRecord>> getAllMedicalRecords() {
-        return ResponseEntity.ok(medicalRecordService.getAllMedicalRecords());
+    public ResponseEntity<List<MedicalRecordResponse>> getAll() {
+        return ResponseEntity.ok(medicalRecordService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MedicalRecord> getMedicalRecordById(
+    public ResponseEntity<MedicalRecordResponse> getById(
             @PathVariable Long id) {
-        return ResponseEntity.ok(medicalRecordService.getMedicalRecordById(id));
+        return ResponseEntity.ok(medicalRecordService.getById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MedicalRecord> updateMedicalRecord(
-            @PathVariable Long id, @RequestBody MedicalRecord record) {
-        return ResponseEntity.ok(
-                medicalRecordService.updateMedicalRecord(id, record));
+    public ResponseEntity<MedicalRecordResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody MedicalRecordRequest request) {
+        return ResponseEntity.ok(medicalRecordService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMedicalRecord(@PathVariable Long id) {
-        medicalRecordService.deleteMedicalRecord(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        medicalRecordService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }
