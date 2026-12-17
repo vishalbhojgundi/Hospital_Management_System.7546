@@ -1,7 +1,12 @@
+
 package com.hospital.controller;
 
-import com.hospital.entity.Payment;
+import com.hospital.dto.PaymentRequest;
+import com.hospital.dto.PaymentResponse;
 import com.hospital.service.PaymentService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,30 +25,33 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<Payment> savePayment(@RequestBody Payment payment) {
-        return new ResponseEntity<>(
-                paymentService.savePayment(payment), HttpStatus.CREATED);
+    public ResponseEntity<PaymentResponse> create(
+            @Valid @RequestBody PaymentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(paymentService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<List<Payment>> getAllPayments() {
-        return ResponseEntity.ok(paymentService.getAllPayments());
+    public ResponseEntity<List<PaymentResponse>> getAll() {
+        return ResponseEntity.ok(paymentService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Payment> getPaymentById(@PathVariable Long id) {
-        return ResponseEntity.ok(paymentService.getPaymentById(id));
+    public ResponseEntity<PaymentResponse> getById(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(paymentService.getById(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Payment> updatePayment(
-            @PathVariable Long id, @RequestBody Payment payment) {
-        return ResponseEntity.ok(paymentService.updatePayment(id, payment));
+    public ResponseEntity<PaymentResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody PaymentRequest request) {
+        return ResponseEntity.ok(paymentService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePayment(@PathVariable Long id) {
-        paymentService.deletePayment(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        paymentService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }
