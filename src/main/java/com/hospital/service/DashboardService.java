@@ -7,7 +7,6 @@ import com.hospital.repository.AppointmentRepository;
 import com.hospital.repository.AdmissionRepository;
 import com.hospital.repository.RoomRepository;
 import com.hospital.repository.StaffRepository;
-import com.hospital.repository.MedicineRepository;
 import com.hospital.repository.BillRepository;
 
 import org.springframework.stereotype.Service;
@@ -24,7 +23,6 @@ public class DashboardService {
     private final AdmissionRepository admissionRepository;
     private final RoomRepository roomRepository;
     private final StaffRepository staffRepository;
-    private final MedicineRepository medicineRepository;
     private final BillRepository billRepository;
 
     public DashboardService(
@@ -34,7 +32,6 @@ public class DashboardService {
             AdmissionRepository admissionRepository,
             RoomRepository roomRepository,
             StaffRepository staffRepository,
-            MedicineRepository medicineRepository,
             BillRepository billRepository) {
 
         this.patientRepository = patientRepository;
@@ -43,7 +40,6 @@ public class DashboardService {
         this.admissionRepository = admissionRepository;
         this.roomRepository = roomRepository;
         this.staffRepository = staffRepository;
-        this.medicineRepository = medicineRepository;
         this.billRepository = billRepository;
     }
 
@@ -57,7 +53,6 @@ public class DashboardService {
         summary.put("totalAdmissions", admissionRepository.count());
         summary.put("totalRooms", roomRepository.count());
         summary.put("totalStaff", staffRepository.count());
-        summary.put("totalMedicines", medicineRepository.count());
         summary.put("totalBills", billRepository.count());
 
         return summary;

@@ -11,7 +11,6 @@ import {
     FileText,
     CreditCard,
     FlaskConical,
-    Pill,
     UserCog
 } from "lucide-react";
 
@@ -25,7 +24,6 @@ const menuItems = [
     { title: "Billing", path: "/billing", icon: FileText },
     { title: "Payments", path: "/payments", icon: CreditCard },
     { title: "Laboratory", path: "/laboratory", icon: FlaskConical },
-    { title: "Pharmacy", path: "/pharmacy", icon: Pill },
     { title: "Rooms", path: "/rooms", icon: BedDouble },
     { title: "Staff", path: "/staff", icon: UserCog }
 ];

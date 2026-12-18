@@ -32,7 +32,6 @@ import Billing from "./pages/Billing";
 import Payments from "./pages/Payments";
 import Laboratory from "./pages/Laboratory";
 import MedicalRecords from "./pages/MedicalRecords";
-import Pharmacy from "./pages/Pharmacy";
 import Rooms from "./pages/Rooms";
 import Staff from "./pages/Staff";
 import NotFound from "./pages/NotFound";
@@ -79,10 +78,8 @@ function App() {
                         <Route path="/payments" element={<Payments />} />
                         <Route path="/laboratory" element={<Laboratory />} />
                         <Route path="/medical-records" element={<MedicalRecords />} />
-                        <Route path="/pharmacy" element={<Pharmacy />} />
                         <Route path="/rooms" element={<Rooms />} />
                         <Route path="/staff" element={<Staff />} />
-
                         <Route path="*" element={<NotFound />} />
 
                     </Route>
