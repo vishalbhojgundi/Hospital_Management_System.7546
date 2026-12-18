@@ -1,3 +1,4 @@
+
 package com.hospital.service;
 
 import com.hospital.dto.AdmissionRequest;
@@ -9,10 +10,10 @@ import com.hospital.exception.ResourceNotFoundException;
 import com.hospital.repository.AdmissionRepository;
 import com.hospital.repository.PatientRepository;
 import com.hospital.repository.RoomRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -32,18 +33,20 @@ public class AdmissionService {
         this.roomRepository = roomRepository;
     }
 
+    // CREATE ADMISSION
     @Transactional
     public AdmissionResponse saveAdmission(AdmissionRequest request) {
 
         validateDates(request);
 
-        Patient patient = patientRepository.findById(request.getPatientId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Patient not found with ID: " + request.getPatientId()));
+        Patient patient = findPatient(request.getPatientId());
+        Room room = findRoom(request.getRoomId());
 
-        Room room = roomRepository.findById(request.getRoomId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Room not found with ID: " + request.getRoomId()));
+        String status = normalizeStatus(request.getStatus());
+
+        if (status.equals("ADMITTED")) {
+            validateRoomCapacity(room, null);
+        }
 
         Admission admission = new Admission();
 
@@ -52,11 +55,16 @@ public class AdmissionService {
         admission.setAdmissionDate(request.getAdmissionDate());
         admission.setDischargeDate(request.getDischargeDate());
         admission.setReason(request.getReason());
-        admission.setStatus(normalizeStatus(request.getStatus()));
+        admission.setStatus(status);
 
-        return toResponse(admissionRepository.save(admission));
+        Admission saved = admissionRepository.save(admission);
+
+        synchronizeRoomAvailability(room);
+
+        return toResponse(saved);
     }
 
+    // GET ALL ADMISSIONS
     @Transactional(readOnly = true)
     public List<AdmissionResponse> getAllAdmissions() {
 
@@ -66,13 +74,14 @@ public class AdmissionService {
                 .toList();
     }
 
+    // GET ADMISSION BY ID
     @Transactional(readOnly = true)
     public AdmissionResponse getAdmissionById(Long id) {
 
-        Admission admission = findAdmission(id);
-        return toResponse(admission);
+        return toResponse(findAdmission(id));
     }
 
+    // UPDATE ADMISSION
     @Transactional
     public AdmissionResponse updateAdmission(
             Long id, AdmissionRequest request) {
@@ -81,39 +90,133 @@ public class AdmissionService {
 
         Admission existing = findAdmission(id);
 
-        Patient patient = patientRepository.findById(request.getPatientId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Patient not found with ID: " + request.getPatientId()));
+        Room oldRoom = existing.getRoom();
 
-        Room room = roomRepository.findById(request.getRoomId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Room not found with ID: " + request.getRoomId()));
+        Patient patient = findPatient(request.getPatientId());
+        Room newRoom = findRoom(request.getRoomId());
+
+        String newStatus = normalizeStatus(request.getStatus());
+
+        if (newStatus.equals("ADMITTED")) {
+            validateRoomCapacity(newRoom, existing);
+        }
 
         existing.setPatient(patient);
-        existing.setRoom(room);
+        existing.setRoom(newRoom);
         existing.setAdmissionDate(request.getAdmissionDate());
         existing.setDischargeDate(request.getDischargeDate());
         existing.setReason(request.getReason());
-        existing.setStatus(normalizeStatus(request.getStatus()));
+        existing.setStatus(newStatus);
 
-        return toResponse(admissionRepository.save(existing));
+        Admission updated = admissionRepository.save(existing);
+
+        // Recalculate the old room if the patient changed rooms.
+        if (!oldRoom.getId().equals(newRoom.getId())) {
+            synchronizeRoomAvailability(oldRoom);
+        }
+
+        // Recalculate the new room.
+        synchronizeRoomAvailability(newRoom);
+
+        return toResponse(updated);
     }
 
+    // DELETE ADMISSION
     @Transactional
     public void deleteAdmission(Long id) {
-        admissionRepository.delete(findAdmission(id));
+
+        Admission admission = findAdmission(id);
+
+        Room room = admission.getRoom();
+
+        admissionRepository.delete(admission);
+
+        // Recalculate available beds after deleting.
+        synchronizeRoomAvailability(room);
     }
 
+    // FIND PATIENT
+    private Patient findPatient(Long id) {
+
+        return patientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Patient not found with ID: " + id));
+    }
+
+    // FIND ROOM
+    private Room findRoom(Long id) {
+
+        return roomRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Room not found with ID: " + id));
+    }
+
+    // FIND ADMISSION
     private Admission findAdmission(Long id) {
+
         return admissionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Admission not found with ID: " + id));
     }
 
+    // CHECK ROOM CAPACITY
+    private void validateRoomCapacity(Room room, Admission existing) {
+
+        long occupiedBeds = admissionRepository
+                .countByRoom_IdAndStatusIgnoreCase(
+                        room.getId(), "ADMITTED");
+
+        // When updating an existing active admission in the same room,
+        // do not count that admission twice.
+        if (existing != null
+                && existing.getRoom().getId().equals(room.getId())
+                && "ADMITTED".equalsIgnoreCase(existing.getStatus())) {
+
+            occupiedBeds--;
+        }
+
+        int totalBeds = room.getTotalBeds() == null
+                ? 0 : room.getTotalBeds();
+
+        if (occupiedBeds >= totalBeds) {
+            throw new IllegalArgumentException(
+                    "Room " + room.getRoomNumber()
+                            + " is full. No beds are available.");
+        }
+    }
+
+    // SYNCHRONIZE AVAILABLE BEDS
+
+    private void synchronizeRoomAvailability(Room room) {
+
+        long occupiedBeds = admissionRepository
+                .countByRoom_IdAndStatusIgnoreCase(
+                        room.getId(), "ADMITTED");
+
+        int totalBeds = room.getTotalBeds() == null
+                ? 0 : room.getTotalBeds();
+
+        int availableBeds = Math.max(
+                0, totalBeds - (int) occupiedBeds);
+
+        room.setAvailableBeds(availableBeds);
+
+        if (!"MAINTENANCE".equalsIgnoreCase(room.getStatus())) {
+            room.setStatus(
+                    availableBeds == 0 ? "OCCUPIED" : "AVAILABLE"
+            );
+        }
+
+        roomRepository.save(room);
+    }
+
+
+    // DATE VALIDATION
     private void validateDates(AdmissionRequest request) {
 
         if (request.getAdmissionDate() == null) {
-            throw new IllegalArgumentException("Admission date is required.");
+            throw new IllegalArgumentException(
+                    "Admission date is required.");
         }
 
         if (request.getDischargeDate() != null &&
@@ -125,6 +228,7 @@ public class AdmissionService {
         }
     }
 
+    // STATUS VALIDATION
     private String normalizeStatus(String status) {
 
         if (status == null || status.isBlank()) {
@@ -133,8 +237,9 @@ public class AdmissionService {
 
         String normalized = status.trim().toUpperCase();
 
-        if (!normalized.equals("ADMITTED") &&
-                !normalized.equals("DISCHARGED")) {
+        if (!normalized.equals("ADMITTED")
+                && !normalized.equals("DISCHARGED")) {
+
             throw new IllegalArgumentException(
                     "Status must be ADMITTED or DISCHARGED.");
         }
@@ -142,6 +247,7 @@ public class AdmissionService {
         return normalized;
     }
 
+    // CONVERT ENTITY TO RESPONSE DTO
     private AdmissionResponse toResponse(Admission admission) {
 
         Patient patient = admission.getPatient();

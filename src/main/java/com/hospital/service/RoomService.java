@@ -3,6 +3,8 @@ package com.hospital.service;
 
 import com.hospital.entity.Room;
 import com.hospital.repository.RoomRepository;
+import com.hospital.repository.AdmissionRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,12 +16,19 @@ import java.util.List;
 public class RoomService {
 
     private final RoomRepository roomRepository;
+    private final AdmissionRepository admissionRepository;
 
-    public RoomService(RoomRepository roomRepository) {
+    public RoomService(
+            RoomRepository roomRepository,
+            AdmissionRepository admissionRepository) {
+
         this.roomRepository = roomRepository;
+        this.admissionRepository = admissionRepository;
     }
 
+    // CREATE ROOM
     public Room saveRoom(Room room) {
+
         validateRoom(room);
 
         String roomNumber = room.getRoomNumber().trim();
@@ -31,9 +40,10 @@ public class RoomService {
 
         room.setRoomNumber(roomNumber);
 
-        if (room.getAvailableBeds() == null) {
-            room.setAvailableBeds(room.getTotalBeds());
-        }
+        int totalBeds = room.getTotalBeds();
+
+        // A new room has no admissions.
+        room.setAvailableBeds(totalBeds);
 
         if (room.getStatus() == null || room.getStatus().isBlank()) {
             room.setStatus("AVAILABLE");
@@ -42,20 +52,46 @@ public class RoomService {
         return roomRepository.save(room);
     }
 
-    @Transactional(readOnly = true)
+    // GET ALL ROOMS
     public List<Room> getAllRooms() {
-        return roomRepository.findAll();
+
+        List<Room> rooms = roomRepository.findAll();
+
+        rooms.forEach(this::synchronizeAvailability);
+
+        return rooms;
     }
 
-    @Transactional(readOnly = true)
+    // GET AVAILABLE ROOMS
+    public List<Room> getAvailableRooms() {
+
+        return getAllRooms()
+                .stream()
+                .filter(room -> room.getAvailableBeds() != null)
+                .filter(room -> room.getAvailableBeds() > 0)
+                .filter(room -> !"MAINTENANCE".equalsIgnoreCase(
+                        room.getStatus()))
+                .toList();
+    }
+
+    // GET ROOM BY ID
     public Room getRoomById(Long id) {
-        return roomRepository.findById(id)
+
+        Room room = roomRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Room not found with ID: " + id));
+
+        synchronizeAvailability(room);
+
+        return room;
     }
 
+    // UPDATE ROOM
     public Room updateRoom(Long id, Room updated) {
-        Room existing = getRoomById(id);
+
+        Room existing = roomRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Room not found with ID: " + id));
 
         validateRoom(updated);
 
@@ -66,47 +102,116 @@ public class RoomService {
                     "Room number already exists: " + roomNumber);
         }
 
+        long occupiedBeds = admissionRepository
+                .countByRoom_IdAndStatusIgnoreCase(id, "ADMITTED");
+
+        int totalBeds = updated.getTotalBeds();
+
+        if (totalBeds < occupiedBeds) {
+            throw new IllegalArgumentException(
+                    "Total beds cannot be less than occupied beds: "
+                            + occupiedBeds);
+        }
+
         existing.setRoomNumber(roomNumber);
         existing.setRoomType(updated.getRoomType());
-        existing.setTotalBeds(updated.getTotalBeds());
-        existing.setAvailableBeds(updated.getAvailableBeds());
+        existing.setTotalBeds(totalBeds);
         existing.setDailyCharge(updated.getDailyCharge());
-        existing.setStatus(updated.getStatus());
 
-        if (existing.getStatus() == null || existing.getStatus().isBlank()) {
-            existing.setStatus("AVAILABLE");
+        // Never accept availableBeds from the frontend.
+        existing.setAvailableBeds(
+                totalBeds - (int) occupiedBeds);
+
+        if (updated.getStatus() != null &&
+                updated.getStatus().equalsIgnoreCase("MAINTENANCE")) {
+
+            existing.setStatus("MAINTENANCE");
+        } else {
+            updateRoomStatus(existing);
         }
 
         return roomRepository.save(existing);
     }
 
+    // DELETE ROOM
     public void deleteRoom(Long id) {
-        roomRepository.delete(getRoomById(id));
+
+        Room room = getRoomById(id);
+
+        long occupiedBeds = admissionRepository
+                .countByRoom_IdAndStatusIgnoreCase(id, "ADMITTED");
+
+        if (occupiedBeds > 0) {
+            throw new IllegalArgumentException(
+                    "Cannot delete a room that has admitted patients.");
+        }
+
+        admissionRepository.findAll().stream()
+                .filter(admission ->
+                        admission.getRoom().getId().equals(id))
+                .findAny()
+                .ifPresent(admission -> {
+                    throw new IllegalArgumentException(
+                            "Cannot delete a room linked to admission records.");
+                });
+
+        roomRepository.delete(room);
+    }
+
+    // SYNCHRONIZE AVAILABLE BEDS FROM ADMISSIONS
+    public void synchronizeAvailability(Room room) {
+
+        long occupiedBeds = admissionRepository
+                .countByRoom_IdAndStatusIgnoreCase(
+                        room.getId(), "ADMITTED");
+
+        int totalBeds = room.getTotalBeds() == null
+                ? 0 : room.getTotalBeds();
+
+        int availableBeds = Math.max(
+                0, totalBeds - (int) occupiedBeds);
+
+        room.setAvailableBeds(availableBeds);
+
+        if (!"MAINTENANCE".equalsIgnoreCase(room.getStatus())) {
+            updateRoomStatus(room);
+        }
+
+        roomRepository.save(room);
+    }
+
+    private void updateRoomStatus(Room room) {
+
+        if (room.getAvailableBeds() != null
+                && room.getAvailableBeds() == 0) {
+
+            room.setStatus("OCCUPIED");
+        } else {
+            room.setStatus("AVAILABLE");
+        }
     }
 
     private void validateRoom(Room room) {
 
         if (room.getRoomNumber() == null ||
                 room.getRoomNumber().isBlank()) {
-            throw new IllegalArgumentException("Room number is required");
+
+            throw new IllegalArgumentException(
+                    "Room number is required.");
         }
 
-        if (room.getTotalBeds() == null || room.getTotalBeds() <= 0) {
-            throw new IllegalArgumentException(
-                    "Total beds must be greater than zero");
-        }
+        if (room.getTotalBeds() == null ||
+                room.getTotalBeds() <= 0) {
 
-        if (room.getAvailableBeds() != null &&
-                (room.getAvailableBeds() < 0 ||
-                        room.getAvailableBeds() > room.getTotalBeds())) {
             throw new IllegalArgumentException(
-                    "Available beds must be between zero and total beds");
+                    "Total beds must be greater than zero.");
         }
 
         if (room.getDailyCharge() != null &&
                 room.getDailyCharge().compareTo(BigDecimal.ZERO) < 0) {
+
             throw new IllegalArgumentException(
-                    "Daily charge cannot be negative");
+                    "Daily charge cannot be negative.");
         }
     }
 }

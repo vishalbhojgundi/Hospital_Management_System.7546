@@ -27,6 +27,12 @@ public class RoomController {
                 .body(roomService.saveRoom(room));
     }
 
+    // Only rooms with available beds
+    @GetMapping("/available")
+    public ResponseEntity<List<Room>> getAvailableRooms() {
+        return ResponseEntity.ok(roomService.getAvailableRooms());
+    }
+
     @GetMapping
     public ResponseEntity<List<Room>> getAllRooms() {
         return ResponseEntity.ok(roomService.getAllRooms());
