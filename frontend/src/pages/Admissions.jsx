@@ -48,6 +48,7 @@ export default function Admissions() {
     const [admissions, setAdmissions] = useState([]);
     const [patients, setPatients] = useState([]);
     const [rooms, setRooms] = useState([]);
+    const [availableRooms, setAvailableRooms] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -62,28 +63,37 @@ export default function Admissions() {
     const [viewAdmission, setViewAdmission] = useState(null);
     const [form, setForm] = useState(emptyForm);
 
-    const loadData = async () => {
-        try {
-            setLoading(true);
-            setError("");
 
-            const [admissionData, patientData, roomData] =
-                await Promise.all([
-                    admissionService.getAll(),
-                    patientService.getAll(),
-                    roomService.getAll()
-                ]);
+const loadData = async () => {
+    try {
+        setLoading(true);
+        setError("");
 
-            setAdmissions(Array.isArray(admissionData) ? admissionData : []);
-            setPatients(Array.isArray(patientData) ? patientData : []);
-            setRooms(Array.isArray(roomData) ? roomData : []);
+        const [
+            admissionData,
+            patientData,
+            roomData,
+            availableRoomData
+        ] = await Promise.all([
+            admissionService.getAll(),
+            patientService.getAll(),
+            roomService.getAll(),
+            roomService.getAvailable()
+        ]);
 
-        } catch (err) {
-            setError(getErrorMessage(err));
-        } finally {
-            setLoading(false);
-        }
-    };
+        setAdmissions(Array.isArray(admissionData) ? admissionData : []);
+        setPatients(Array.isArray(patientData) ? patientData : []);
+        setRooms(Array.isArray(roomData) ? roomData : []);
+        setAvailableRooms(
+            Array.isArray(availableRoomData) ? availableRoomData : []
+        );
+
+    } catch (err) {
+        setError(getErrorMessage(err));
+    } finally {
+        setLoading(false);
+    }
+};
 
     useEffect(() => {
         loadData();
@@ -511,25 +521,50 @@ export default function Admissions() {
                                     </select>
                                 </div>
 
-                                <div className="admission-form-group">
-                                    <label>Room *</label>
-                                    <select
-                                        name="roomId"
-                                        value={form.roomId}
-                                        onChange={handleChange}
-                                        required
-                                    >
-                                        <option value="">Select room</option>
-                                        {rooms.map((room) => (
-                                            <option key={room.id} value={room.id}>
-                                                {room.roomNumber} - {room.roomType || "Room"}
-                                                {room.availableBeds != null
-                                                    ? ` (${room.availableBeds} beds available)`
-                                                    : ""}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+
+<div className="admission-form-group">
+    <label>Room *</label>
+
+    <select
+        name="roomId"
+        value={form.roomId}
+        onChange={handleChange}
+        required
+    >
+        <option value="">Select available room</option>
+
+        {availableRooms.map((room) => (
+            <option key={room.id} value={room.id}>
+                {room.roomNumber} - {room.roomType}
+                ({room.availableBeds} beds available)
+            </option>
+        ))}
+
+        {/* Keep the current room selectable while editing */}
+        {editingId &&
+            rooms
+                .filter(
+                    (room) =>
+                        String(room.id) === String(form.roomId) &&
+                        !availableRooms.some(
+                            (available) => available.id === room.id
+                        )
+                )
+                .map((room) => (
+                    <option key={room.id} value={room.id}>
+                        {room.roomNumber} - {room.roomType}
+                        (Current room)
+                    </option>
+                ))}
+    </select>
+
+    {availableRooms.length === 0 && !editingId && (
+        <small className="room-warning">
+            No rooms currently have available beds.
+        </small>
+    )}
+</div>
+
 
                                 <div className="admission-form-group">
                                     <label>Admission Date & Time *</label>
