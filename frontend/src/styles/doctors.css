@@ -1,0 +1,261 @@
+
+/* ================= DOCTORS PAGE ================= */
+
+.doctors-page {
+    width: 100%;
+    padding: 24px;
+    color: #1e293b;
+}
+
+/* Page heading */
+
+.doctors-page .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.doctors-page .page-header h1 {
+    margin-bottom: 6px;
+    font-size: 25px;
+    font-weight: 700;
+    color: #172554;
+}
+
+.doctors-page .page-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Add doctor button */
+
+.doctor-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 43px;
+    padding: 0 18px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.doctor-add-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+/* Search toolbar */
+
+.doctors-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.doctor-search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(550px, 100%);
+    min-height: 48px;
+    padding: 0 15px;
+    border: 1px solid #dbe3ef;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #64748b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.doctor-search-box:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.doctor-search-box input {
+    flex: 1;
+    width: 100%;
+    height: 44px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.doctor-search-box input::placeholder {
+    color: #94a3b8;
+}
+
+.doctor-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border-radius: 5px;
+    background: transparent;
+    color: #64748b;
+}
+
+.doctor-search-clear:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.doctor-record-count {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Table card */
+
+.doctors-table-card {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.doctors-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.doctors-table thead {
+    background: #f1f5f9;
+}
+
+.doctors-table th {
+    padding: 16px 14px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.doctors-table td {
+    padding: 15px 14px;
+    border-top: 1px solid #edf0f5;
+    color: #475569;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.doctors-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.doctors-table .doctor-name {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.doctor-specialization {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Action buttons */
+
+.doctor-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.doctor-edit-button,
+.doctor-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 6px;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.doctor-edit-button {
+    background: #2563eb;
+}
+
+.doctor-edit-button:hover {
+    background: #1d4ed8;
+}
+
+.doctor-delete-button {
+    background: #dc2626;
+}
+
+.doctor-delete-button:hover {
+    background: #b91c1c;
+}
+
+/* Empty state */
+
+.doctor-empty {
+    padding: 45px 20px !important;
+    color: #94a3b8 !important;
+    text-align: center !important;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .doctors-page {
+        padding: 16px;
+    }
+
+    .doctors-page .page-header {
+        align-items: flex-start;
+    }
+
+    .doctors-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .doctor-search-box {
+        width: 100%;
+    }
+
+    .doctor-record-count {
+        align-self: flex-end;
+    }
+}
+
+@media (max-width: 480px) {
+    .doctors-page .page-header {
+        flex-direction: column;
+    }
+
+    .doctor-add-button {
+        width: 100%;
+    }
+
+    .doctor-action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
