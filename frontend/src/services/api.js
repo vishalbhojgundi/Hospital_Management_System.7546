@@ -1,5 +1,9 @@
 
 import axios from "axios";
+import demoApi from "./demoApi";
+
+const DEMO_MODE =
+    import.meta.env.VITE_DEMO_MODE === "true";
 
 const api = axios.create({
     baseURL:
@@ -8,7 +12,9 @@ const api = axios.create({
 
     headers: {
         "Content-Type": "application/json"
-    }
+    },
+
+    adapter: DEMO_MODE ? demoApi : undefined
 });
 
 api.interceptors.request.use(
