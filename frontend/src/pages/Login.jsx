@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import "../styles/forms.css";
 
 export default function Login() {
     const navigate = useNavigate();
@@ -43,6 +44,21 @@ export default function Login() {
             <p className="login-subtitle">
                 Welcome back! Please login to continue.
             </p>
+            <div className="demo-credentials">
+                <h3>Demo Access for Recruiters</h3>
+
+                <p>Use the following credentials to explore the project.</p>
+
+                <p>
+                    <strong>Email:</strong> admin@hospital.com
+                </p>
+
+                <p>
+                    <strong>Password:</strong> Admin@123
+                </p>
+
+                <small>Sample data is provided for demonstration.</small>
+            </div>
 
             {error && <div className="login-error">{error}</div>}
 

@@ -156,3 +156,36 @@ button[type="submit"]:hover {
     border-radius: 8px;
     margin-bottom: 18px;
 }
+/* Demo Credentials Section */
+.demo-credentials {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.demo-credentials h3 {
+    color: #1e40af;
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.demo-credentials p {
+    color: #334155;
+    font-size: 14px;
+    margin: 8px 0;
+}
+
+.demo-credentials strong {
+    color: #1e293b;
+}
+
+.demo-credentials small {
+    display: block;
+    color: #64748b;
+    margin-top: 12px;
+    font-size: 12px;
+}
