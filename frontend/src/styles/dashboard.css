@@ -259,3 +259,56 @@
         padding: 18px;
     }
 }
+.dashboard-page {
+    min-height: calc(100vh - 120px);
+    background-image:
+        linear-gradient(
+            rgba(245, 249, 255, 0.82),
+            rgba(245, 249, 255, 0.90)
+        ),
+        url("/images/dashboard-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+/* Dashboard Background Image */
+/* Professional Dashboard Background */
+
+.dashboard-page {
+    min-height: calc(100vh - 120px);
+
+    background:
+        linear-gradient(
+            rgba(225, 238, 250, 0.58),
+            rgba(235, 244, 252, 0.68)
+        ),
+        url("/images/dashboard-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    background-attachment: scroll;
+}
+.dashboard-page .stat-card,
+.dashboard-page .info-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px rgba(30, 64, 100, 0.07);
+}
+.dashboard-page {
+    background-image:
+        linear-gradient(
+            rgba(240, 247, 255, 0.55),
+            rgba(240, 247, 255, 0.55)
+        ),
+        url("/images/dashboard-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100%;
+}

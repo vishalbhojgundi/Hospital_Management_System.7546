@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/forms.css";
-
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 export default function Login() {
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -44,22 +44,17 @@ export default function Login() {
             <p className="login-subtitle">
                 Welcome back! Please login to continue.
             </p>
-            <div className="demo-credentials">
-                <h3>Demo Login Credentials</h3>
+            {DEMO_MODE && (
+                <div className="demo-credentials">
+                    <h3>Demo Login Credentials</h3>
+                    <p>Use the following credentials to explore the project.</p>
 
-                <p>Use the following credentials to explore the project.</p>
+                    <p><strong>Email:</strong> admin@hospital.com</p>
+                    <p><strong>Password:</strong> Admin@123</p>
 
-                <p>
-                    <strong>Email:</strong> admin@hospital.com
-                </p>
-
-                <p>
-                    <strong>Password:</strong> Admin@123
-                </p>
-
-                <small>Sample data is provided for demonstration.</small>
-            </div>
-
+                    <small>Sample data is provided for demonstration.</small>
+                </div>
+            )}
             {error && <div className="login-error">{error}</div>}
 
             <form onSubmit={handleSubmit}>

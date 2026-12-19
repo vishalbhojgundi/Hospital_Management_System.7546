@@ -85,9 +85,8 @@ const Dashboard = () => {
         }
     ];
 
-    return (
-        <div className="page-container">
-
+  return (
+      <div className="page-container dashboard-page">
             <PageHeader
                 title="Dashboard"
                 subtitle="Welcome to your hospital administration dashboard."
