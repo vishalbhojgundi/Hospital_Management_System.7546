@@ -45,7 +45,7 @@ export default function Login() {
                 Welcome back! Please login to continue.
             </p>
             <div className="demo-credentials">
-                <h3>Demo Access for Recruiters</h3>
+                <h3>Demo Login Credentials</h3>
 
                 <p>Use the following credentials to explore the project.</p>
 
