@@ -3,7 +3,9 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/forms.css";
+
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
 export default function Login() {
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -33,57 +35,86 @@ export default function Login() {
     };
 
     return (
-        <div className="login-card">
-            <img
-                src="/hospital-logo.png"
-                alt="Hospital Logo"
-                className="login-logo"
-            />
+        <div className="login-page">
+            <div className="login-card">
 
-            <h1>Hospital Management System</h1>
-            <p className="login-subtitle">
-                Welcome back! Please login to continue.
-            </p>
-            {DEMO_MODE && (
-                <div className="demo-credentials">
-                    <h3>Demo Login Credentials</h3>
-                    <p>Use the following credentials to explore the project.</p>
+                {/* Hospital Logo */}
+                <img
+                    src="/hospital-logo.png"
+                    alt="Hospital Logo"
+                    className="login-logo"
+                />
 
-                    <p><strong>Email:</strong> admin@hospital.com</p>
-                    <p><strong>Password:</strong> Admin@123</p>
+                <h1>Hospital Management System</h1>
 
-                    <small>Sample data is provided for demonstration.</small>
-                </div>
-            )}
-            {error && <div className="login-error">{error}</div>}
+                <p className="login-subtitle">
+                    Welcome back! Please login to continue.
+                </p>
 
-            <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                    <label>Email Address</label>
-                    <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
-                </div>
+                {/* Demo Credentials - Only in Demo Mode */}
+                {DEMO_MODE && (
+                    <div className="demo-credentials">
+                        <h3>Demo Login Credentials</h3>
 
-                <div className="form-group">
-                    <label>Password</label>
-                    <input
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                    />
-                </div>
+                        <p>
+                            Use the following credentials to explore the project.
+                        </p>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
-            </form>
+                        <p>
+                            <strong>Email:</strong> admin@hospital.com
+                        </p>
+
+                        <p>
+                            <strong>Password:</strong> Admin@123
+                        </p>
+
+                        <small>
+                            Sample data is provided for demonstration.
+                        </small>
+                    </div>
+                )}
+
+                {/* Error Message */}
+                {error && (
+                    <div className="login-error">
+                        {error}
+                    </div>
+                )}
+
+                {/* Login Form */}
+                <form onSubmit={handleSubmit}>
+
+                    <div className="form-group">
+                        <label>Email Address</label>
+
+                        <input
+                            type="email"
+                            placeholder="Enter your email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>Password</label>
+
+                        <input
+                            type="password"
+                            placeholder="Enter your password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
+
+                </form>
+
+            </div>
         </div>
     );
 }

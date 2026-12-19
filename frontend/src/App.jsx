@@ -68,8 +68,6 @@ function App() {
                         {/* Appointment routes */}
                         <Route path="/appointments" element={<Appointments />} />
                         <Route path="/appointments/add" element={<AddAppointment />} />
-                        <Route path="/appointments" element={<Appointments />} />
-                        <Route path="/appointments/add" element={<AddAppointment />} />
                         <Route path="/appointments/edit/:id" element={<EditAppointment />} />
 
                         {/* Other modules */}
