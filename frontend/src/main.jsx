@@ -10,6 +10,7 @@ import "./styles/forms.css";
 import "./styles/tables.css";
 import "./styles/patient.css";
 import "./styles/design-system.css";
+import "./styles/module-backgrounds.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>

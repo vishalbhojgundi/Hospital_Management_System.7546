@@ -1,0 +1,100 @@
+/* =========================================================
+   HMS MODULE BACKGROUNDS
+   Images are stored in: frontend/public/images/
+   ========================================================= */
+
+.page-container.dashboard-page,
+.page-container.admissions-page,
+.page-container.laboratory-page,
+.page-container.rooms-page,
+.doctors-page,
+.appointments-page,
+.medical-records-page,
+.billing-page,
+.payments-page,
+.staff-page,
+.patients-page {
+    min-height: 100%;
+    width: 100%;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    border-radius: 16px;
+}
+
+.page-container.dashboard-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.68), rgba(239, 247, 255, 0.68)), url('/images/dashboard-bg.png');
+}
+
+.patients-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/patients-bg.png');
+}
+
+.doctors-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/doctors-bg.png');
+}
+
+.appointments-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/appointments-bg.png');
+}
+
+.page-container.admissions-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/admissions-bg.png');
+}
+
+.medical-records-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/medical-records-bg.png');
+}
+
+.billing-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/billing-bg.png');
+}
+
+.payments-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/payments-bg.png');
+}
+
+.page-container.laboratory-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/laboratory-bg.png');
+}
+
+.page-container.rooms-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/rooms-bg.png');
+}
+
+.staff-page {
+    background-image: linear-gradient(rgba(239, 247, 255, 0.72), rgba(239, 247, 255, 0.72)), url('/images/staff-bg.png');
+}
+
+/* Keep page content readable above the background image. */
+.page-container.dashboard-page > *,
+.patients-page > *,
+.doctors-page > *,
+.appointments-page > *,
+.page-container.admissions-page > *,
+.medical-records-page > *,
+.billing-page > *,
+.payments-page > *,
+.page-container.laboratory-page > *,
+.page-container.rooms-page > *,
+.staff-page > * {
+    position: relative;
+}
+
+@media (max-width: 768px) {
+    .page-container.dashboard-page,
+    .patients-page,
+    .doctors-page,
+    .appointments-page,
+    .page-container.admissions-page,
+    .medical-records-page,
+    .billing-page,
+    .payments-page,
+    .page-container.laboratory-page,
+    .page-container.rooms-page,
+    .staff-page {
+        background-attachment: scroll;
+        background-position: center top;
+    }
+}

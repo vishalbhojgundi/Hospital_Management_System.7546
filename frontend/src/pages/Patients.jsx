@@ -95,7 +95,7 @@ export default function Patients() {
     };
 
     return (
-        <div className="page-container">
+        <div className="page-container patients-page">
 
             <PageHeader
                 title="Patient Management"
