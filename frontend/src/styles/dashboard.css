@@ -312,3 +312,93 @@
     background-attachment: fixed;
     min-height: 100%;
 }
+
+/* Full Dashboard Background */
+.dashboard-page {
+    min-height: 100vh;
+    width: 100%;
+    padding: 28px;
+
+    background:
+        linear-gradient(
+            rgba(241, 247, 255, 0.88),
+            rgba(241, 247, 255, 0.88)
+        ),
+        url("/dashboard-bg.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    animation: dashboardFadeIn 0.8s ease;
+}
+
+/* Smooth entrance */
+@keyframes dashboardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive background */
+@media (max-width: 768px) {
+    .dashboard-page {
+        padding: 16px;
+        background-attachment: scroll;
+    }
+}
+
+/* ==========================================
+   FULL SCREEN HOSPITAL DASHBOARD BACKGROUND
+========================================== */
+
+.dashboard-page {
+    position: relative;
+    min-height: 100%;
+    width: 100%;
+
+    background:
+        linear-gradient(
+            rgba(239, 246, 255, 0.48),
+            rgba(239, 246, 255, 0.48)
+        ),
+        url("/dashboard-bg.png") center center / cover no-repeat !important;
+
+    background-attachment: fixed !important;
+}
+
+/* Keep dashboard content above background */
+.dashboard-page > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Responsive background */
+@media (max-width: 768px) {
+    .dashboard-page {
+        background-attachment: scroll !important;
+    }
+}
+/* FINAL DASHBOARD BACKGROUND FIX */
+.page-container.dashboard-page {
+    min-height: 100%;
+    width: 100%;
+
+    background-image:
+        linear-gradient(
+            rgba(235, 245, 255, 0.45),
+            rgba(235, 245, 255, 0.45)
+        ),
+        url("/dashboard-bg.png") !important;
+
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed;
+}
