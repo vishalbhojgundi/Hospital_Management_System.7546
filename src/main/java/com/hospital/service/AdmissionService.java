@@ -45,6 +45,13 @@ public class AdmissionService {
         String status = normalizeStatus(request.getStatus());
 
         if (status.equals("ADMITTED")) {
+
+            // Prevent multiple active admissions for one patient
+            validatePatientHasNoOtherActiveAdmission(
+                    patient.getId(), null
+            );
+
+            // Check room capacity
             validateRoomCapacity(room, null);
         }
 
@@ -98,6 +105,12 @@ public class AdmissionService {
         String newStatus = normalizeStatus(request.getStatus());
 
         if (newStatus.equals("ADMITTED")) {
+
+            // Exclude the current admission while checking for duplicates
+            validatePatientHasNoOtherActiveAdmission(
+                    patient.getId(), existing.getId()
+            );
+
             validateRoomCapacity(newRoom, existing);
         }
 
@@ -110,12 +123,10 @@ public class AdmissionService {
 
         Admission updated = admissionRepository.save(existing);
 
-        // Recalculate the old room if the patient changed rooms.
         if (!oldRoom.getId().equals(newRoom.getId())) {
             synchronizeRoomAvailability(oldRoom);
         }
 
-        // Recalculate the new room.
         synchronizeRoomAvailability(newRoom);
 
         return toResponse(updated);
@@ -131,7 +142,6 @@ public class AdmissionService {
 
         admissionRepository.delete(admission);
 
-        // Recalculate available beds after deleting.
         synchronizeRoomAvailability(room);
     }
 
@@ -139,35 +149,82 @@ public class AdmissionService {
     private Patient findPatient(Long id) {
 
         return patientRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Patient not found with ID: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Patient not found with ID: " + id
+                        )
+                );
     }
 
     // FIND ROOM
     private Room findRoom(Long id) {
 
         return roomRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Room not found with ID: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Room not found with ID: " + id
+                        )
+                );
     }
 
     // FIND ADMISSION
     private Admission findAdmission(Long id) {
 
         return admissionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Admission not found with ID: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Admission not found with ID: " + id
+                        )
+                );
+    }
+
+    // CHECK PATIENT ACTIVE ADMISSION
+    private void validatePatientHasNoOtherActiveAdmission(
+            Long patientId, Long currentAdmissionId) {
+
+        boolean alreadyAdmitted;
+
+        if (currentAdmissionId == null) {
+
+            alreadyAdmitted =
+                    admissionRepository
+                            .existsByPatient_IdAndStatusIgnoreCase(
+                                    patientId,
+                                    "ADMITTED"
+                            );
+
+        } else {
+
+            alreadyAdmitted =
+                    admissionRepository
+                            .existsByPatient_IdAndStatusIgnoreCaseAndIdNot(
+                                    patientId,
+                                    "ADMITTED",
+                                    currentAdmissionId
+                            );
+        }
+
+        if (alreadyAdmitted) {
+
+            throw new IllegalArgumentException(
+                    "This patient already has an active admission. "
+                            + "Please discharge the patient before creating "
+                            + "another admission."
+            );
+        }
     }
 
     // CHECK ROOM CAPACITY
-    private void validateRoomCapacity(Room room, Admission existing) {
+    private void validateRoomCapacity(
+            Room room, Admission existing) {
 
-        long occupiedBeds = admissionRepository
-                .countByRoom_IdAndStatusIgnoreCase(
-                        room.getId(), "ADMITTED");
+        long occupiedBeds =
+                admissionRepository
+                        .countByRoom_IdAndStatusIgnoreCase(
+                                room.getId(),
+                                "ADMITTED"
+                        );
 
-        // When updating an existing active admission in the same room,
-        // do not count that admission twice.
         if (existing != null
                 && existing.getRoom().getId().equals(room.getId())
                 && "ADMITTED".equalsIgnoreCase(existing.getStatus())) {
@@ -179,52 +236,65 @@ public class AdmissionService {
                 ? 0 : room.getTotalBeds();
 
         if (occupiedBeds >= totalBeds) {
+
             throw new IllegalArgumentException(
                     "Room " + room.getRoomNumber()
-                            + " is full. No beds are available.");
+                            + " is full. No beds are available."
+            );
         }
     }
 
-    // SYNCHRONIZE AVAILABLE BEDS
-
+    // UPDATE ROOM AVAILABILITY
     private void synchronizeRoomAvailability(Room room) {
 
-        long occupiedBeds = admissionRepository
-                .countByRoom_IdAndStatusIgnoreCase(
-                        room.getId(), "ADMITTED");
+        long occupiedBeds =
+                admissionRepository
+                        .countByRoom_IdAndStatusIgnoreCase(
+                                room.getId(),
+                                "ADMITTED"
+                        );
 
         int totalBeds = room.getTotalBeds() == null
                 ? 0 : room.getTotalBeds();
 
         int availableBeds = Math.max(
-                0, totalBeds - (int) occupiedBeds);
+                0,
+                totalBeds - (int) occupiedBeds
+        );
 
         room.setAvailableBeds(availableBeds);
 
         if (!"MAINTENANCE".equalsIgnoreCase(room.getStatus())) {
+
             room.setStatus(
-                    availableBeds == 0 ? "OCCUPIED" : "AVAILABLE"
+                    availableBeds == 0
+                            ? "OCCUPIED"
+                            : "AVAILABLE"
             );
         }
 
         roomRepository.save(room);
     }
 
-
     // DATE VALIDATION
     private void validateDates(AdmissionRequest request) {
 
         if (request.getAdmissionDate() == null) {
+
             throw new IllegalArgumentException(
-                    "Admission date is required.");
+                    "Admission date is required."
+            );
         }
 
-        if (request.getDischargeDate() != null &&
-                request.getDischargeDate()
-                        .isBefore(request.getAdmissionDate().toLocalDate())) {
+        if (request.getDischargeDate() != null
+                && request.getDischargeDate()
+                .isBefore(
+                        request.getAdmissionDate().toLocalDate()
+                )) {
 
             throw new IllegalArgumentException(
-                    "Discharge date cannot be before admission date.");
+                    "Discharge date cannot be before admission date."
+            );
         }
     }
 
@@ -241,13 +311,14 @@ public class AdmissionService {
                 && !normalized.equals("DISCHARGED")) {
 
             throw new IllegalArgumentException(
-                    "Status must be ADMITTED or DISCHARGED.");
+                    "Status must be ADMITTED or DISCHARGED."
+            );
         }
 
         return normalized;
     }
 
-    // CONVERT ENTITY TO RESPONSE DTO
+    // ENTITY TO RESPONSE DTO
     private AdmissionResponse toResponse(Admission admission) {
 
         Patient patient = admission.getPatient();

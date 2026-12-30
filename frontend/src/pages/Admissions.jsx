@@ -99,9 +99,35 @@ const loadData = async () => {
         loadData();
     }, []);
 
-    const activeAdmissions = admissions.filter(
-        (item) => item.status === "ADMITTED"
+const activeAdmissions = admissions.filter(
+    (item) => String(item.status || "").toUpperCase() === "ADMITTED"
+);
+
+// A patient with an active admission must not be admitted again.
+// While editing, keep the patient already linked to that record selectable.
+const availablePatients = patients.filter((patient) => {
+    const hasActiveAdmission = activeAdmissions.some(
+        (admission) => String(admission.patientId) === String(patient.id)
     );
+
+    const isPatientInCurrentRecord =
+        editingId !== null &&
+        admissions.some(
+            (admission) =>
+                String(admission.id) === String(editingId) &&
+                String(admission.patientId) === String(patient.id)
+        );
+
+    return !hasActiveAdmission || isPatientInCurrentRecord;
+});
+
+const availablePatientCount = patients.filter(
+    (patient) =>
+        !activeAdmissions.some(
+            (admission) => String(admission.patientId) === String(patient.id)
+        )
+).length;
+
 
     const filteredAdmissions = useMemo(() => {
         const term = search.toLowerCase().trim();
@@ -177,6 +203,21 @@ const loadData = async () => {
         ) {
             setError("Discharge date cannot be before admission date.");
             return;
+        }
+
+        // Prevent duplicate active admissions from the UI as well.
+        if (form.status === "ADMITTED") {
+            const duplicateAdmission = admissions.some(
+                (item) =>
+                    String(item.patientId) === String(form.patientId) &&
+                    String(item.status || "").toUpperCase() === "ADMITTED" &&
+                    String(item.id) !== String(editingId)
+            );
+
+            if (duplicateAdmission) {
+                setError("This patient already has an active admission. Discharge the existing admission before creating another one.");
+                return;
+            }
         }
 
         const payload = {
@@ -313,7 +354,7 @@ const loadData = async () => {
                     </div>
                     <div>
                         <span>Available Patients</span>
-                        <h2>{patients.length}</h2>
+                        <h2>{availablePatientCount}</h2>
                     </div>
                 </div>
 
@@ -425,7 +466,7 @@ const loadData = async () => {
 
                                         <td>
                                             <span className={`admission-status ${
-                                                item.status === "ADMITTED"
+                                                String(item.status || "").toUpperCase() === "ADMITTED"
                                                     ? "status-admitted"
                                                     : "status-discharged"
                                             }`}>
@@ -449,7 +490,7 @@ const loadData = async () => {
                                                     <Pencil size={16} />
                                                 </button>
 
-                                                {item.status === "ADMITTED" && (
+                                                {String(item.status || "").toUpperCase() === "ADMITTED" && (
                                                     <button
                                                         title="Discharge"
                                                         className="discharge-action"
@@ -504,22 +545,33 @@ const loadData = async () => {
                         <form onSubmit={handleSubmit}>
                             <div className="admission-form-grid">
 
-                                <div className="admission-form-group">
-                                    <label>Patient *</label>
-                                    <select
-                                        name="patientId"
-                                        value={form.patientId}
-                                        onChange={handleChange}
-                                        required
-                                    >
-                                        <option value="">Select patient</option>
-                                        {patients.map((patient) => (
-                                            <option key={patient.id} value={patient.id}>
-                                                {patient.firstName} {patient.lastName} (ID: {patient.id})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
+
+<div className="admission-form-group">
+    <label>Patient *</label>
+
+    <select
+        name="patientId"
+        value={form.patientId}
+        onChange={handleChange}
+        required
+    >
+        <option value="">Select patient</option>
+
+        {availablePatients.map((patient) => (
+            <option key={patient.id} value={patient.id}>
+                {patient.firstName} {patient.lastName}
+                (ID: {patient.id})
+            </option>
+        ))}
+    </select>
+
+    {availablePatients.length === 0 && !editingId && (
+        <small className="room-warning">
+            All registered patients currently have an active admission.
+        </small>
+    )}
+</div>
+
 
 
 <div className="admission-form-group">
