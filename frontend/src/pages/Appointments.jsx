@@ -197,7 +197,7 @@ export default function Appointments() {
                                                 </span>
                                                 {item.status === "PENDING_APPROVAL" && (
                                                     <small className={`appointment-notification ${String(item.approvalNotificationStatus || "").toLowerCase()}`}>
-                                                        WhatsApp: {(item.approvalNotificationStatus || "PENDING").replaceAll("_", " ")}
+                                                        Email: {(item.approvalNotificationStatus || "PENDING").replaceAll("_", " ")}
                                                     </small>
                                                 )}
                                             </td>
