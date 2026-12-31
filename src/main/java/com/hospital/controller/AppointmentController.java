@@ -3,6 +3,8 @@ package com.hospital.controller;
 
 import com.hospital.dto.AppointmentRequest;
 import com.hospital.dto.AppointmentResponse;
+import com.hospital.dto.DoctorAppointmentApprovalView;
+import com.hospital.dto.DoctorAppointmentDecisionRequest;
 import com.hospital.service.AppointmentService;
 
 import jakarta.validation.Valid;
@@ -14,13 +16,28 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/appointments")
-@CrossOrigin(origins = "http://localhost:5173")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
 
     public AppointmentController(AppointmentService appointmentService) {
         this.appointmentService = appointmentService;
+    }
+
+
+    // Public doctor link: the high-entropy, single-use token is the authorization.
+    @GetMapping("/approval/{token}")
+    public ResponseEntity<DoctorAppointmentApprovalView> getDoctorApproval(
+            @PathVariable String token) {
+        return ResponseEntity.ok(appointmentService.getDoctorApprovalView(token));
+    }
+
+    @PostMapping("/approval/{token}")
+    public ResponseEntity<DoctorAppointmentApprovalView> decideDoctorApproval(
+            @PathVariable String token,
+            @Valid @RequestBody DoctorAppointmentDecisionRequest request) {
+        return ResponseEntity.ok(
+                appointmentService.decideAppointment(token, request.getDecision()));
     }
 
     @PostMapping

@@ -1,0 +1,41 @@
+.doctor-approval-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px 16px;
+    background: linear-gradient(135deg, #eaf2ff, #f8fafc);
+}
+.doctor-approval-card {
+    width: min(100%, 560px);
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 18px 55px rgba(15, 23, 42, .10);
+}
+.doctor-approval-brand { display:flex; align-items:center; gap:12px; padding-bottom:22px; border-bottom:1px solid #e2e8f0; }
+.doctor-approval-logo { width:46px; height:46px; display:grid; place-items:center; border-radius:13px; color:#fff; background:#2563eb; }
+.doctor-approval-brand strong,.doctor-approval-brand small { display:block; }
+.doctor-approval-brand small { margin-top:3px; color:#64748b; }
+.doctor-approval-heading { margin:25px 0 18px; }
+.doctor-approval-heading h1 { margin:0 0 7px; color:#172554; font-size:25px; }
+.doctor-approval-heading p { margin:0; color:#64748b; }
+.doctor-approval-details { display:grid; gap:0; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; }
+.doctor-approval-details > div { display:grid; grid-template-columns:140px 1fr; gap:12px; padding:13px 15px; border-bottom:1px solid #edf2f7; }
+.doctor-approval-details > div:last-child { border-bottom:0; }
+.doctor-approval-details span { color:#64748b; font-size:13px; }
+.doctor-approval-details strong { display:flex; align-items:center; gap:7px; color:#1e293b; font-size:13px; overflow-wrap:anywhere; }
+.doctor-approval-actions { display:grid; gap:10px; margin-top:22px; }
+.doctor-approve-button,.doctor-reject-button { min-height:46px; display:flex; align-items:center; justify-content:center; gap:9px; border:0; border-radius:9px; color:white; font-weight:700; cursor:pointer; }
+.doctor-approve-button { background:#15803d; }
+.doctor-reject-button { background:#dc2626; }
+.doctor-approve-button:disabled,.doctor-reject-button:disabled { opacity:.6; cursor:wait; }
+.doctor-approval-result { margin-top:22px; padding:22px; text-align:center; border-radius:12px; background:#f1f5f9; color:#475569; }
+.doctor-approval-result h2 { margin:10px 0 5px; color:#172554; font-size:20px; }
+.doctor-approval-result p { margin:0; }
+.doctor-approval-result.success { background:#f0fdf4; color:#15803d; }
+.doctor-approval-result.rejected,.doctor-approval-result.error { background:#fef2f2; color:#b91c1c; }
+@media(max-width:480px) {
+ .doctor-approval-card { padding:22px 17px; }
+ .doctor-approval-details > div { grid-template-columns:1fr; gap:5px; }
+}

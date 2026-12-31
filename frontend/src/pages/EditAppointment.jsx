@@ -14,7 +14,6 @@ export default function EditAppointment() {
         doctorId: "",
         appointmentDateTime: "",
         reason: "",
-        status: "SCHEDULED",
         notes: ""
     });
 
@@ -53,7 +52,6 @@ export default function EditAppointment() {
                         data.appointmentDateTime
                     ),
                     reason: data.reason ?? "",
-                    status: data.status ?? "SCHEDULED",
                     notes: data.notes ?? ""
                 });
 
@@ -100,7 +98,6 @@ export default function EditAppointment() {
             doctorId: Number(form.doctorId),
             appointmentDateTime: form.appointmentDateTime,
             reason: form.reason.trim(),
-            status: form.status,
             notes: form.notes.trim()
         };
 
@@ -203,19 +200,6 @@ export default function EditAppointment() {
                     value={form.notes}
                     onChange={handleChange}
                 />
-
-                <label>Status</label>
-                <select
-                    name="status"
-                    value={form.status}
-                    onChange={handleChange}
-                >
-                    <option value="SCHEDULED">Scheduled</option>
-                    <option value="CONFIRMED">Confirmed</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="CANCELLED">Cancelled</option>
-                    <option value="NO_SHOW">No Show</option>
-                </select>
 
                 <button type="submit" disabled={saving}>
                     {saving ? "Updating..." : "Update Appointment"}

@@ -349,3 +349,26 @@
         align-items: stretch;
     }
 }
+
+
+.appointment-status.pending_approval {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.appointment-status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.appointment-notification {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.appointment-notification.submitted { color: #15803d; }
+.appointment-notification.failed,
+.appointment-notification.invalid_phone { color: #b91c1c; }

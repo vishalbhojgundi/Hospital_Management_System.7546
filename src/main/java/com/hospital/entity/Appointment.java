@@ -31,6 +31,16 @@ public class Appointment {
     @Column(length = 1000)
     private String notes;
 
+    // Only the SHA-256 hash is stored; the raw approval token is sent to the doctor.
+    @Column(name = "approval_token_hash", length = 64, unique = true)
+    private String approvalTokenHash;
+
+    @Column(name = "approval_token_expires_at")
+    private LocalDateTime approvalTokenExpiresAt;
+
+    @Column(name = "approval_notification_status", length = 30)
+    private String approvalNotificationStatus;
+
     public Appointment() {
     }
 
@@ -56,4 +66,13 @@ public class Appointment {
 
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+
+    public String getApprovalTokenHash() { return approvalTokenHash; }
+    public void setApprovalTokenHash(String approvalTokenHash) { this.approvalTokenHash = approvalTokenHash; }
+
+    public LocalDateTime getApprovalTokenExpiresAt() { return approvalTokenExpiresAt; }
+    public void setApprovalTokenExpiresAt(LocalDateTime approvalTokenExpiresAt) { this.approvalTokenExpiresAt = approvalTokenExpiresAt; }
+
+    public String getApprovalNotificationStatus() { return approvalNotificationStatus; }
+    public void setApprovalNotificationStatus(String approvalNotificationStatus) { this.approvalNotificationStatus = approvalNotificationStatus; }
 }

@@ -13,7 +13,6 @@ export default function AddAppointment() {
         doctorId: "",
         appointmentDateTime: "",
         reason: "",
-        status: "SCHEDULED",
         notes: ""
     });
 
@@ -54,16 +53,20 @@ export default function AddAppointment() {
             doctorId: Number(form.doctorId),
             appointmentDateTime: form.appointmentDateTime,
             reason: form.reason.trim(),
-            status: form.status,
             notes: form.notes.trim()
         };
 
         try {
             setSaving(true);
 
-            await appointmentService.create(appointmentData);
+            const created = await appointmentService.create(appointmentData);
 
-            alert("Appointment added successfully.");
+            const notification = created?.approvalNotificationStatus;
+            if (notification === "SUBMITTED") {
+                alert("Appointment request submitted. A WhatsApp approval message was sent to the doctor.");
+            } else {
+                alert(`Appointment saved as Pending Approval. WhatsApp notification status: ${notification || "UNKNOWN"}. Check WhatsApp configuration.`);
+            }
             navigate("/appointments");
 
         } catch (err) {
@@ -143,19 +146,6 @@ export default function AddAppointment() {
                     value={form.notes}
                     onChange={handleChange}
                 />
-
-                <label>Status</label>
-                <select
-                    name="status"
-                    value={form.status}
-                    onChange={handleChange}
-                >
-                    <option value="SCHEDULED">Scheduled</option>
-                    <option value="CONFIRMED">Confirmed</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="CANCELLED">Cancelled</option>
-                    <option value="NO_SHOW">No Show</option>
-                </select>
 
                 <button type="submit" disabled={saving}>
                     {saving ? "Saving..." : "Save Appointment"}

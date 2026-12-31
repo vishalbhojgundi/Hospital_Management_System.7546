@@ -12,16 +12,26 @@ public class AppointmentResponse {
     private String reason;
     private String status;
     private String notes;
+    private String approvalNotificationStatus;
 
     public AppointmentResponse() {}
-    public AppointmentResponse(Long id, Long patientId, String patientName, Long doctorId,
-                               String doctorName, LocalDateTime appointmentDateTime,
-                               String reason, String status, String notes) {
-        this.id = id; this.patientId = patientId; this.patientName = patientName;
-        this.doctorId = doctorId; this.doctorName = doctorName;
-        this.appointmentDateTime = appointmentDateTime; this.reason = reason;
-        this.status = status; this.notes = notes;
+
+    public AppointmentResponse(Long id, Long patientId, String patientName,
+                               Long doctorId, String doctorName,
+                               LocalDateTime appointmentDateTime, String reason,
+                               String status, String notes, String approvalNotificationStatus) {
+        this.id = id;
+        this.patientId = patientId;
+        this.patientName = patientName;
+        this.doctorId = doctorId;
+        this.doctorName = doctorName;
+        this.appointmentDateTime = appointmentDateTime;
+        this.reason = reason;
+        this.status = status;
+        this.notes = notes;
+        this.approvalNotificationStatus = approvalNotificationStatus;
     }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getPatientId() { return patientId; }
@@ -40,4 +50,6 @@ public class AppointmentResponse {
     public void setStatus(String status) { this.status = status; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public String getApprovalNotificationStatus() { return approvalNotificationStatus; }
+    public void setApprovalNotificationStatus(String approvalNotificationStatus) { this.approvalNotificationStatus = approvalNotificationStatus; }
 }

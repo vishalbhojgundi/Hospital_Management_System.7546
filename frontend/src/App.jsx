@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import MainLayout from "./layout/MainLayout";
 import AuthLayout from "./layout/AuthLayout";
 import EditAppointment from "./pages/EditAppointment";
+import DoctorAppointmentApproval from "./pages/DoctorAppointmentApproval";
 
 // Pages
 import Login from "./pages/Login";
@@ -44,6 +45,7 @@ function App() {
                 {/* Public routes */}
                 <Route element={<AuthLayout />}>
                     <Route path="/login" element={<Login />} />
+                    <Route path="/doctor/appointment-response/:token" element={<DoctorAppointmentApproval />} />
                 </Route>
 
                 {/* Protected routes */}
