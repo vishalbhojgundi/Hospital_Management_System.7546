@@ -19,6 +19,10 @@ public class Bill {
     @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "admission_id", unique = true)
+    private Admission admission;
+
     @Column(nullable = false, unique = true, length = 50)
     private String billNumber;
 
@@ -36,6 +40,17 @@ public class Bill {
     @Column(length = 30)
     private String status;
 
+    @Column(length = 30)
+    private String roomNumber;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal dailyRate;
+
+    private Integer stayDays;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal roomCharge;
+
     @OneToMany(mappedBy = "bill", fetch = FetchType.LAZY)
     private List<Payment> payments = new ArrayList<>();
 
@@ -47,6 +62,9 @@ public class Bill {
 
     public Patient getPatient() { return patient; }
     public void setPatient(Patient patient) { this.patient = patient; }
+
+    public Admission getAdmission() { return admission; }
+    public void setAdmission(Admission admission) { this.admission = admission; }
 
     public String getBillNumber() { return billNumber; }
     public void setBillNumber(String billNumber) { this.billNumber = billNumber; }
@@ -65,6 +83,18 @@ public class Bill {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getRoomNumber() { return roomNumber; }
+    public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
+
+    public BigDecimal getDailyRate() { return dailyRate; }
+    public void setDailyRate(BigDecimal dailyRate) { this.dailyRate = dailyRate; }
+
+    public Integer getStayDays() { return stayDays; }
+    public void setStayDays(Integer stayDays) { this.stayDays = stayDays; }
+
+    public BigDecimal getRoomCharge() { return roomCharge; }
+    public void setRoomCharge(BigDecimal roomCharge) { this.roomCharge = roomCharge; }
 
     public List<Payment> getPayments() { return payments; }
     public void setPayments(List<Payment> payments) { this.payments = payments; }

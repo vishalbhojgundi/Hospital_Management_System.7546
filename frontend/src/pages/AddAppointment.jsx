@@ -62,10 +62,11 @@ export default function AddAppointment() {
             const created = await appointmentService.create(appointmentData);
 
             const notification = created?.approvalNotificationStatus;
-            if (notification === "SUBMITTED") {
-                alert("Appointment request submitted. A WhatsApp approval message was sent to the doctor.");
+
+            if (notification === "SENT" || notification === "SUBMITTED") {
+                alert("Appointment saved as Pending Approval. Email approval request sent successfully to the doctor.");
             } else {
-                alert(`Appointment saved as Pending Approval. WhatsApp notification status: ${notification || "UNKNOWN"}. Check WhatsApp configuration.`);
+                alert(`Appointment saved as Pending Approval. Email notification status: ${notification || "UNKNOWN"}. Please check email configuration.`);
             }
             navigate("/appointments");
 

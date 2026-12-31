@@ -13,6 +13,11 @@ import com.hospital.repository.RoomRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.hospital.entity.Bill;
+import com.hospital.repository.BillRepository;
+
+import java.math.BigDecimal;
+import java.time.temporal.ChronoUnit;
 
 import java.util.List;
 
@@ -22,15 +27,18 @@ public class AdmissionService {
     private final AdmissionRepository admissionRepository;
     private final PatientRepository patientRepository;
     private final RoomRepository roomRepository;
+    private final BillRepository billRepository;
 
     public AdmissionService(
             AdmissionRepository admissionRepository,
             PatientRepository patientRepository,
-            RoomRepository roomRepository) {
+            RoomRepository roomRepository,
+            BillRepository billRepository) {
 
         this.admissionRepository = admissionRepository;
         this.patientRepository = patientRepository;
         this.roomRepository = roomRepository;
+        this.billRepository = billRepository;
     }
 
     // CREATE ADMISSION
@@ -96,6 +104,7 @@ public class AdmissionService {
         validateDates(request);
 
         Admission existing = findAdmission(id);
+        String previousStatus = existing.getStatus();
 
         Room oldRoom = existing.getRoom();
 
@@ -122,6 +131,12 @@ public class AdmissionService {
         existing.setStatus(newStatus);
 
         Admission updated = admissionRepository.save(existing);
+        // Generate the final room bill only when patient is discharged
+        if ("ADMITTED".equalsIgnoreCase(previousStatus)
+                && "DISCHARGED".equalsIgnoreCase(newStatus)) {
+
+            generateFinalRoomBill(updated);
+        }
 
         if (!oldRoom.getId().equals(newRoom.getId())) {
             synchronizeRoomAvailability(oldRoom);
@@ -340,4 +355,71 @@ public class AdmissionService {
                 admission.getStatus()
         );
     }
+
+    private void generateFinalRoomBill(Admission admission) {
+
+        // Prevent duplicate bills for the same admission
+        if (billRepository.existsByAdmission_Id(admission.getId())) {
+            return;
+        }
+
+        if (admission.getDischargeDate() == null) {
+            throw new IllegalArgumentException(
+                    "Discharge date is required to generate the final bill."
+            );
+        }
+
+        if (admission.getAdmissionDate() == null) {
+            throw new IllegalArgumentException(
+                    "Admission date is required to generate the final bill."
+            );
+        }
+
+        Room room = admission.getRoom();
+
+        BigDecimal dailyRate = room.getDailyCharge();
+
+        if (dailyRate == null || dailyRate.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "Please configure a valid daily charge for room "
+                            + room.getRoomNumber()
+            );
+        }
+
+        // Count admission and discharge dates inclusively
+        long days = ChronoUnit.DAYS.between(
+                admission.getAdmissionDate().toLocalDate(),
+                admission.getDischargeDate()
+        ) + 1;
+
+        int stayDays = (int) Math.max(1, days);
+
+        BigDecimal roomCharge = dailyRate.multiply(
+                BigDecimal.valueOf(stayDays)
+        );
+
+        Bill bill = new Bill();
+
+        bill.setPatient(admission.getPatient());
+        bill.setAdmission(admission);
+
+        bill.setBillNumber(
+                "BILL-ADM-" + String.format("%04d", admission.getId())
+        );
+
+        bill.setRoomNumber(room.getRoomNumber());
+        bill.setDailyRate(dailyRate);
+        bill.setStayDays(stayDays);
+        bill.setRoomCharge(roomCharge);
+
+        bill.setTotalAmount(roomCharge);
+        bill.setPaidAmount(BigDecimal.ZERO);
+        bill.setBalanceAmount(roomCharge);
+
+        bill.setBillDate(admission.getDischargeDate());
+        bill.setStatus("UNPAID");
+
+        billRepository.save(bill);
+    }
+
 }
