@@ -6,6 +6,7 @@ import com.hospital.dto.RoleResponse;
 import com.hospital.entity.Permission;
 import com.hospital.entity.Role;
 import com.hospital.entity.User;
+
 import com.hospital.repository.PermissionRepository;
 import com.hospital.repository.RoleRepository;
 import com.hospital.repository.UserRepository;
@@ -25,13 +26,24 @@ import java.util.stream.Collectors;
 public class RoleService {
 
     private static final Set<String> MODULES = Set.of(
-            "DASHBOARD", "PATIENTS", "DOCTORS", "APPOINTMENTS",
-            "ADMISSIONS", "MEDICAL_RECORDS", "BILLING", "PAYMENTS",
-            "LABORATORY", "ROOMS", "STAFF"
+            "DASHBOARD",
+            "PATIENTS",
+            "DOCTORS",
+            "APPOINTMENTS",
+            "ADMISSIONS",
+            "MEDICAL_RECORDS",
+            "BILLING",
+            "PAYMENTS",
+            "LABORATORY",
+            "ROOMS",
+            "STAFF"
     );
 
     private static final Set<String> ACTIONS = Set.of(
-            "VIEW", "ADD", "EDIT", "DELETE"
+            "VIEW",
+            "ADD",
+            "EDIT",
+            "DELETE"
     );
 
     private final RoleRepository roleRepository;
@@ -48,22 +60,26 @@ public class RoleService {
         this.userRepository = userRepository;
     }
 
+    // Check Super Admin
     private void checkAdmin(String email) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "User not found"));
+                        HttpStatus.UNAUTHORIZED,
+                        "User not found"));
 
         if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Only Super Admin can manage roles"
-            );
+                    "Only Super Admin can manage roles");
         }
     }
 
+    // Create custom role
     @Transactional
-    public RoleResponse createRole(RoleRequest request, String email) {
+    public RoleResponse createRole(
+            RoleRequest request,
+            String email) {
 
         checkAdmin(email);
 
@@ -71,18 +87,22 @@ public class RoleService {
 
         if (roleRepository.existsByNameIgnoreCase(name)) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Role already exists");
+                    HttpStatus.CONFLICT,
+                    "Role already exists");
         }
 
         Role role = new Role();
+
         role.setName(name);
         role.setDescription(request.getDescription());
         role.setEnabled(true);
-        role.setPermissions(resolvePermissions(request.getPermissions()));
+        role.setPermissions(
+                resolvePermissions(request.getPermissions()));
 
         return convert(roleRepository.save(role));
     }
 
+    // Get all roles
     @Transactional(readOnly = true)
     public List<RoleResponse> getAllRoles(String email) {
 
@@ -94,6 +114,7 @@ public class RoleService {
                 .collect(Collectors.toList());
     }
 
+    // Get role by ID
     @Transactional(readOnly = true)
     public RoleResponse getRoleById(Long id, String email) {
 
@@ -102,50 +123,62 @@ public class RoleService {
         return convert(findRole(id));
     }
 
+    // Update role
     @Transactional
     public RoleResponse updateRole(
-            Long id, RoleRequest request, String email) {
+            Long id,
+            RoleRequest request,
+            String email) {
 
         checkAdmin(email);
 
         Role role = findRole(id);
+
         String name = validateName(request.getName());
 
         roleRepository.findByNameIgnoreCase(name)
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(
-                            HttpStatus.CONFLICT, "Role name already exists");
+                            HttpStatus.CONFLICT,
+                            "Role name already exists");
                 });
 
         role.setName(name);
         role.setDescription(request.getDescription());
-        role.setPermissions(resolvePermissions(request.getPermissions()));
+        role.setPermissions(
+                resolvePermissions(request.getPermissions()));
 
         return convert(roleRepository.save(role));
     }
 
+    // Delete role
     @Transactional
     public void deleteRole(Long id, String email) {
 
         checkAdmin(email);
 
         Role role = findRole(id);
+
         roleRepository.delete(role);
     }
 
+    // Find role
     private Role findRole(Long id) {
 
         return roleRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Role not found"));
+                        HttpStatus.NOT_FOUND,
+                        "Role not found"));
     }
 
+    // Validate role name
     private String validateName(String name) {
 
         if (name == null || name.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Role name is required");
+                    HttpStatus.BAD_REQUEST,
+                    "Role name is required");
         }
 
         String value = name.trim();
@@ -153,18 +186,21 @@ public class RoleService {
         if (value.equalsIgnoreCase("ADMIN")) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "ADMIN is reserved for the Super Admin"
-            );
+                    "ADMIN is reserved for the Super Admin");
         }
 
         if (value.length() > 100) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Role name is too long");
+                    HttpStatus.BAD_REQUEST,
+                    "Role name is too long");
         }
 
         return value;
     }
 
+    // Resolve permissions
+    // Supports module names containing underscores,
+    // such as MEDICAL_RECORDS_VIEW.
     private Set<Permission> resolvePermissions(Set<String> codes) {
 
         Set<Permission> result = new HashSet<>();
@@ -177,28 +213,41 @@ public class RoleService {
 
             if (code == null || code.isBlank()) {
                 throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Invalid permission");
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid permission");
             }
 
-            String[] parts = code.trim()
-                    .toUpperCase(Locale.ROOT).split("_");
+            String normalized =
+                    code.trim().toUpperCase(Locale.ROOT);
 
-            if (parts.length != 2 ||
-                    !MODULES.contains(parts[0]) ||
-                    !ACTIONS.contains(parts[1])) {
+            int separator = normalized.lastIndexOf('_');
+
+            if (separator <= 0 ||
+                    separator == normalized.length() - 1) {
 
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Invalid permission: " + code
-                );
+                        "Invalid permission: " + code);
             }
 
-            Permission permission =
-                    permissionRepository
-                            .findByModuleCodeAndActionCode(parts[0], parts[1])
-                            .orElseGet(() -> permissionRepository.save(
-                                    new Permission(parts[0], parts[1])
-                            ));
+            String module =
+                    normalized.substring(0, separator);
+
+            String action =
+                    normalized.substring(separator + 1);
+
+            if (!MODULES.contains(module) ||
+                    !ACTIONS.contains(action)) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Invalid permission: " + code);
+            }
+
+            Permission permission = permissionRepository
+                    .findByModuleCodeAndActionCode(module, action)
+                    .orElseGet(() -> permissionRepository.save(
+                            new Permission(module, action)));
 
             result.add(permission);
         }
@@ -206,6 +255,7 @@ public class RoleService {
         return result;
     }
 
+    // Convert entity to response
     private RoleResponse convert(Role role) {
 
         Set<String> permissions = role.getPermissions()
