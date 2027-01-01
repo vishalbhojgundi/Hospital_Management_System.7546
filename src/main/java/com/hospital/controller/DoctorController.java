@@ -6,6 +6,7 @@ import com.hospital.service.DoctorService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,8 +22,9 @@ public class DoctorController {
         this.doctorService = doctorService;
     }
 
-    // 1. Get all doctors
+    // Get all doctors
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DOCTORS_VIEW')")
     public ResponseEntity<List<Doctor>> getAllDoctors() {
 
         List<Doctor> doctors = doctorService.getAllDoctors();
@@ -30,8 +32,9 @@ public class DoctorController {
         return ResponseEntity.ok(doctors);
     }
 
-    // 2. Get doctor by ID
+    // Get doctor by ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DOCTORS_VIEW')")
     public ResponseEntity<Doctor> getDoctorById(@PathVariable Long id) {
 
         Doctor doctor = doctorService.getDoctorById(id);
@@ -39,8 +42,9 @@ public class DoctorController {
         return ResponseEntity.ok(doctor);
     }
 
-    // 3. Add a new doctor
+    // Add a new doctor
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DOCTORS_ADD')")
     public ResponseEntity<Doctor> addDoctor(@RequestBody Doctor doctor) {
 
         Doctor savedDoctor = doctorService.addDoctor(doctor);
@@ -48,8 +52,9 @@ public class DoctorController {
         return ResponseEntity.status(HttpStatus.CREATED).body(savedDoctor);
     }
 
-    // 4. Update doctor
+    // Update doctor
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DOCTORS_EDIT')")
     public ResponseEntity<Doctor> updateDoctor(
             @PathVariable Long id,
             @RequestBody Doctor doctor) {
@@ -59,8 +64,9 @@ public class DoctorController {
         return ResponseEntity.ok(updatedDoctor);
     }
 
-    // 5. Delete doctor
+    // Delete doctor
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DOCTORS_DELETE')")
     public ResponseEntity<String> deleteDoctor(@PathVariable Long id) {
 
         doctorService.deleteDoctor(id);

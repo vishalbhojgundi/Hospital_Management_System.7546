@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +26,7 @@ public class LabTestController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('LABORATORY_ADD')")
     public ResponseEntity<LabTestResponse> createLabTest(
             @Valid @RequestBody LabTestRequest request) {
 
@@ -33,11 +35,14 @@ public class LabTestController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('LABORATORY_VIEW')")
     public ResponseEntity<List<LabTestResponse>> getAllLabTests() {
+
         return ResponseEntity.ok(labTestService.getAllLabTests());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('LABORATORY_VIEW')")
     public ResponseEntity<LabTestResponse> getLabTestById(
             @PathVariable Long id) {
 
@@ -45,6 +50,7 @@ public class LabTestController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('LABORATORY_EDIT')")
     public ResponseEntity<LabTestResponse> updateLabTest(
             @PathVariable Long id,
             @Valid @RequestBody LabTestRequest request) {
@@ -54,6 +60,7 @@ public class LabTestController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('LABORATORY_DELETE')")
     public ResponseEntity<Void> deleteLabTest(@PathVariable Long id) {
 
         labTestService.deleteLabTest(id);

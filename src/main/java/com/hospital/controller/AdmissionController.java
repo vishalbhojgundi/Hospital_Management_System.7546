@@ -1,11 +1,15 @@
+
 package com.hospital.controller;
 
 import com.hospital.dto.AdmissionRequest;
 import com.hospital.dto.AdmissionResponse;
 import com.hospital.service.AdmissionService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +25,9 @@ public class AdmissionController {
         this.admissionService = admissionService;
     }
 
+    // Create admission
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMISSIONS_ADD')")
     public ResponseEntity<AdmissionResponse> createAdmission(
             @Valid @RequestBody AdmissionRequest request) {
 
@@ -29,13 +35,17 @@ public class AdmissionController {
                 .body(admissionService.saveAdmission(request));
     }
 
+    // Get all admissions
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMISSIONS_VIEW')")
     public ResponseEntity<List<AdmissionResponse>> getAllAdmissions() {
 
         return ResponseEntity.ok(admissionService.getAllAdmissions());
     }
 
+    // Get admission by ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMISSIONS_VIEW')")
     public ResponseEntity<AdmissionResponse> getAdmissionById(
             @PathVariable Long id) {
 
@@ -43,7 +53,9 @@ public class AdmissionController {
                 admissionService.getAdmissionById(id));
     }
 
+    // Update admission
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMISSIONS_EDIT')")
     public ResponseEntity<AdmissionResponse> updateAdmission(
             @PathVariable Long id,
             @Valid @RequestBody AdmissionRequest request) {
@@ -52,7 +64,9 @@ public class AdmissionController {
                 admissionService.updateAdmission(id, request));
     }
 
+    // Delete admission
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ADMISSIONS_DELETE')")
     public ResponseEntity<Void> deleteAdmission(
             @PathVariable Long id) {
 

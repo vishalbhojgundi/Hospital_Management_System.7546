@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +26,7 @@ public class PatientController {
 
     // Add patient
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('PATIENTS_ADD')")
     public ResponseEntity<Patient> savePatient(
             @Valid @RequestBody Patient patient) {
 
@@ -38,6 +40,7 @@ public class PatientController {
 
     // Get all patients
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('PATIENTS_VIEW')")
     public ResponseEntity<List<Patient>> getAllPatients() {
 
         return ResponseEntity.ok(
@@ -47,6 +50,7 @@ public class PatientController {
 
     // Get patient by ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('PATIENTS_VIEW')")
     public ResponseEntity<Patient> getPatientById(
             @PathVariable Long id) {
 
@@ -57,6 +61,7 @@ public class PatientController {
 
     // Update patient
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('PATIENTS_EDIT')")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable Long id,
             @Valid @RequestBody Patient patient) {
@@ -68,6 +73,7 @@ public class PatientController {
 
     // Delete patient
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('PATIENTS_DELETE')")
     public ResponseEntity<Void> deletePatient(
             @PathVariable Long id) {
 
