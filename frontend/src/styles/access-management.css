@@ -1,0 +1,202 @@
+
+.access-page {
+    width: 100%;
+    padding-bottom: 30px;
+}
+
+.access-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.access-card h2 {
+    margin: 0 0 22px;
+    color: #172b4d;
+    font-size: 19px;
+}
+
+.access-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.access-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.access-field label {
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.access-field input,
+.access-field select {
+    width: 100%;
+    min-height: 43px;
+    border: 1px solid #d7dee8;
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    background: #ffffff;
+}
+
+.access-field input:focus,
+.access-field select:focus {
+    border-color: #2878d0;
+    box-shadow: 0 0 0 3px rgba(40, 120, 208, 0.10);
+}
+
+.access-subheading {
+    color: #344054;
+    font-size: 15px;
+    margin: 24px 0 14px;
+}
+
+.access-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.access-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.access-table th,
+.access-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e9edf2;
+    text-align: left;
+    font-size: 13px;
+    color: #344054;
+}
+
+.access-table th {
+    background: #f6f8fb;
+    color: #475467;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.access-table td:not(:first-child) {
+    vertical-align: middle;
+}
+
+.access-table input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #2878d0;
+    cursor: pointer;
+}
+
+.access-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.access-primary-btn,
+.access-secondary-btn,
+.access-small-btn {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.access-primary-btn {
+    background: #2878d0;
+    color: white;
+}
+
+.access-primary-btn:hover {
+    background: #1766ba;
+}
+
+.access-primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.access-secondary-btn {
+    background: #edf1f6;
+    color: #344054;
+}
+
+.access-small-btn {
+    background: #e9f2ff;
+    color: #1766ba;
+    padding: 8px 11px;
+}
+
+.access-small-btn.danger {
+    background: #fff0f0;
+    color: #d92d20;
+}
+
+.access-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.access-status.active {
+    background: #e8f7ee;
+    color: #16834a;
+}
+
+.access-status.inactive {
+    background: #fff0f0;
+    color: #d92d20;
+}
+
+.access-alert {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.access-alert.error {
+    background: #fff0f0;
+    color: #b42318;
+    border: 1px solid #fecdca;
+}
+
+.access-alert.success {
+    background: #ecfdf3;
+    color: #067647;
+    border: 1px solid #abefc6;
+}
+
+.access-help {
+    color: #667085;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+    .access-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .access-card {
+        padding: 16px;
+    }
+}

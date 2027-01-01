@@ -13,24 +13,33 @@ import {
     UserCog,
     HeartPulse,
     X,
-    ShieldCheck
+    ShieldCheck,
+    UserPlus
 } from "lucide-react";
 
+import { useAuth } from "../context/AuthContext";
+
 const menuItems = [
-    { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-    { title: "Patients", path: "/patients", icon: Users },
-    { title: "Doctors", path: "/doctors", icon: Stethoscope },
-    { title: "Appointments", path: "/appointments", icon: CalendarDays },
-    { title: "Admissions", path: "/admissions", icon: BedDouble },
-    { title: "Medical Records", path: "/medical-records", icon: ClipboardList },
-    { title: "Billing", path: "/billing", icon: FileText },
-    { title: "Payments", path: "/payments", icon: CreditCard },
-    { title: "Laboratory", path: "/laboratory", icon: FlaskConical },
-    { title: "Rooms", path: "/rooms", icon: BedDouble },
-    { title: "Staff", path: "/staff", icon: UserCog }
+    { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard, module: "DASHBOARD" },
+    { title: "Patients", path: "/patients", icon: Users, module: "PATIENTS" },
+    { title: "Doctors", path: "/doctors", icon: Stethoscope, module: "DOCTORS" },
+    { title: "Appointments", path: "/appointments", icon: CalendarDays, module: "APPOINTMENTS" },
+    { title: "Admissions", path: "/admissions", icon: BedDouble, module: "ADMISSIONS" },
+    { title: "Medical Records", path: "/medical-records", icon: ClipboardList, module: "MEDICAL_RECORDS" },
+    { title: "Billing", path: "/billing", icon: FileText, module: "BILLING" },
+    { title: "Payments", path: "/payments", icon: CreditCard, module: "PAYMENTS" },
+    { title: "Laboratory", path: "/laboratory", icon: FlaskConical, module: "LABORATORY" },
+    { title: "Rooms", path: "/rooms", icon: BedDouble, module: "ROOMS" },
+    { title: "Staff", path: "/staff", icon: UserCog, module: "STAFF" }
 ];
 
 const Sidebar = ({ isOpen = false, onNavigate = () => {} }) => {
+    const { isAdmin, hasModuleAccess } = useAuth();
+
+    const visibleItems = menuItems.filter(
+        item => isAdmin || hasModuleAccess(item.module)
+    );
+
     return (
         <aside className={`sidebar ${isOpen ? "is-open" : ""}`}>
             <div className="sidebar-top">
@@ -57,7 +66,7 @@ const Sidebar = ({ isOpen = false, onNavigate = () => {} }) => {
             <div className="sidebar-section-label">MAIN MENU</div>
 
             <nav className="sidebar-navigation" aria-label="Main navigation">
-                {menuItems.map((item) => {
+                {visibleItems.map(item => {
                     const Icon = item.icon;
 
                     return (
@@ -74,6 +83,36 @@ const Sidebar = ({ isOpen = false, onNavigate = () => {} }) => {
                         </NavLink>
                     );
                 })}
+
+                {isAdmin && (
+                    <>
+                        <div className="sidebar-section-label">
+                            ACCESS MANAGEMENT
+                        </div>
+
+                        <NavLink
+                            to="/roles"
+                            onClick={onNavigate}
+                            className={({ isActive }) =>
+                                `sidebar-link ${isActive ? "active" : ""}`
+                            }
+                        >
+                            <ShieldCheck size={19} />
+                            <span>Role Management</span>
+                        </NavLink>
+
+                        <NavLink
+                            to="/employees"
+                            onClick={onNavigate}
+                            className={({ isActive }) =>
+                                `sidebar-link ${isActive ? "active" : ""}`
+                            }
+                        >
+                            <UserPlus size={19} />
+                            <span>Employee Management</span>
+                        </NavLink>
+                    </>
+                )}
             </nav>
 
             <div className="sidebar-bottom">
@@ -86,7 +125,10 @@ const Sidebar = ({ isOpen = false, onNavigate = () => {} }) => {
                         <span>Hospital administration</span>
                     </div>
                 </div>
-                <p className="sidebar-copyright">CarePoint · Management portal</p>
+
+                <p className="sidebar-copyright">
+                    CarePoint · Management portal
+                </p>
             </div>
         </aside>
     );

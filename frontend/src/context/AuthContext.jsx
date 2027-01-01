@@ -1,50 +1,80 @@
-
 import React, { createContext, useContext, useState } from "react";
 import authService from "../services/authService";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const [token, setToken] = useState(
-        () => localStorage.getItem("token")
-    );
+    const [token, setToken] = useState(() => localStorage.getItem("token"));
 
     const [user, setUser] = useState(() => {
-        const savedUser = localStorage.getItem("user");
-        return savedUser ? JSON.parse(savedUser) : null;
+        try {
+            return JSON.parse(localStorage.getItem("user")) || null;
+        } catch {
+            return null;
+        }
     });
 
     const login = async (email, password) => {
         const data = await authService.login(email, password);
 
-        const receivedToken = data.accessToken;
-
-        if (!receivedToken) {
-            throw new Error("Login response does not contain an access token.");
+        if (!data.accessToken) {
+            throw new Error("Access token missing from login response.");
         }
 
-        localStorage.setItem("token", receivedToken);
-        setToken(receivedToken);
+        const loggedInUser = {
+            userId: data.userId,
+            username: data.username,
+            email: data.email,
+            role: data.role,
+            assignedRoleId: data.assignedRoleId,
+            assignedRoleName: data.assignedRoleName,
+            permissions: Array.isArray(data.permissions)
+                ? data.permissions
+                : []
+        };
 
-        if (data.user) {
-            localStorage.setItem("user", JSON.stringify(data.user));
-            setUser(data.user);
-        }
+        localStorage.setItem("token", data.accessToken);
+        localStorage.setItem("user", JSON.stringify(loggedInUser));
+
+        setToken(data.accessToken);
+        setUser(loggedInUser);
 
         return data;
     };
 
     const logout = () => {
         authService.logout();
+        localStorage.removeItem("user");
         setToken(null);
         setUser(null);
     };
 
-    const isAuthenticated = Boolean(token);
+    const isAdmin = user?.role === "ADMIN";
+
+    const hasPermission = (permission) => {
+        if (isAdmin) return true;
+
+        return user?.permissions?.includes("ALL") ||
+            user?.permissions?.includes(permission) ||
+            false;
+    };
+
+    const hasModuleAccess = (module) => {
+        return hasPermission(`${module}_VIEW`);
+    };
 
     return (
         <AuthContext.Provider
-            value={{ token, user, isAuthenticated, login, logout }}
+            value={{
+                token,
+                user,
+                isAuthenticated: Boolean(token && user),
+                isAdmin,
+                login,
+                logout,
+                hasPermission,
+                hasModuleAccess
+            }}
         >
             {children}
         </AuthContext.Provider>
@@ -52,5 +82,11 @@ export const AuthProvider = ({ children }) => {
 };
 
 export const useAuth = () => {
-    return useContext(AuthContext);
+    const context = useContext(AuthContext);
+
+    if (!context) {
+        throw new Error("useAuth must be used inside AuthProvider");
+    }
+
+    return context;
 };
