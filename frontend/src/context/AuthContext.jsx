@@ -1,92 +1,77 @@
+
 import React, { createContext, useContext, useState } from "react";
 import authService from "../services/authService";
 
 const AuthContext = createContext(null);
 
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+const demoUser = {
+    id: 1,
+    username: "Admin",
+    email: "admin@hospital.com",
+    role: "ADMIN",
+    permissions: ["ALL"]
+};
+
 export const AuthProvider = ({ children }) => {
-    const [token, setToken] = useState(() => localStorage.getItem("token"));
+    const [token, setToken] = useState(() => {
+        if (DEMO_MODE) return "demo-token";
+        return localStorage.getItem("token");
+    });
 
     const [user, setUser] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem("user")) || null;
-        } catch {
-            return null;
-        }
+        if (DEMO_MODE) return demoUser;
+
+        const savedUser = localStorage.getItem("user");
+        return savedUser ? JSON.parse(savedUser) : null;
     });
 
     const login = async (email, password) => {
-        const data = await authService.login(email, password);
-
-        if (!data.accessToken) {
-            throw new Error("Access token missing from login response.");
+        if (DEMO_MODE) {
+            setToken("demo-token");
+            setUser(demoUser);
+            return { accessToken: "demo-token", user: demoUser };
         }
 
-       const loggedInUser = {
-           userId: data.userId,
-           username: data.username,
-           email: data.email,
-           role: data.role,
-           assignedRoleIds: data.assignedRoleIds || [],
-           assignedRoleNames: data.assignedRoleNames || [],
-           permissions: Array.isArray(data.permissions)
-               ? data.permissions
-               : []
-       };
+        const data = await authService.login(email, password);
+        const receivedToken = data.accessToken;
 
-        localStorage.setItem("token", data.accessToken);
-        localStorage.setItem("user", JSON.stringify(loggedInUser));
+        if (!receivedToken) {
+            throw new Error("Login response does not contain an access token.");
+        }
 
-        setToken(data.accessToken);
-        setUser(loggedInUser);
+        localStorage.setItem("token", receivedToken);
+        setToken(receivedToken);
+
+        if (data.user) {
+            localStorage.setItem("user", JSON.stringify(data.user));
+            setUser(data.user);
+        }
 
         return data;
     };
 
     const logout = () => {
-        authService.logout();
-        localStorage.removeItem("user");
+        if (!DEMO_MODE) {
+            authService.logout();
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+        }
+
         setToken(null);
         setUser(null);
     };
 
-    const isAdmin = user?.role === "ADMIN";
-
-    const hasPermission = (permission) => {
-        if (isAdmin) return true;
-
-        return user?.permissions?.includes("ALL") ||
-            user?.permissions?.includes(permission) ||
-            false;
-    };
-
-    const hasModuleAccess = (module) => {
-        return hasPermission(`${module}_VIEW`);
-    };
+    const isAuthenticated = DEMO_MODE || Boolean(token);
 
     return (
         <AuthContext.Provider
-            value={{
-                token,
-                user,
-                isAuthenticated: Boolean(token && user),
-                isAdmin,
-                login,
-                logout,
-                hasPermission,
-                hasModuleAccess
-            }}
+            value={{ token, user, isAuthenticated, login, logout }}
         >
             {children}
         </AuthContext.Provider>
     );
 };
 
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error("useAuth must be used inside AuthProvider");
-    }
-
-    return context;
-};
+export const useAuth = () => useContext(AuthContext);
