@@ -1,3 +1,4 @@
+
 package com.hospital.controller;
 
 import com.hospital.dto.EmployeeRequest;
@@ -22,6 +23,7 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
+    // Create employee
     @PostMapping
     public ResponseEntity<EmployeeResponse> createEmployee(
             @RequestBody EmployeeRequest request,
@@ -29,19 +31,23 @@ public class EmployeeController {
 
         EmployeeResponse response = employeeService.createEmployee(
                 request,
-                authentication.getName());
+                authentication.getName()
+        );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // Get all employees
     @GetMapping
     public ResponseEntity<List<EmployeeResponse>> getAllEmployees(
             Authentication authentication) {
 
         return ResponseEntity.ok(
-                employeeService.getAllEmployees(authentication.getName()));
+                employeeService.getAllEmployees(authentication.getName())
+        );
     }
 
+    // Assign multiple roles
     @PutMapping("/{employeeId}/roles")
     public ResponseEntity<EmployeeResponse> assignRoles(
             @PathVariable Long employeeId,
@@ -52,9 +58,12 @@ public class EmployeeController {
                 employeeService.assignRoles(
                         employeeId,
                         roleIds,
-                        authentication.getName()));
+                        authentication.getName()
+                )
+        );
     }
 
+    // Enable or disable employee
     @PatchMapping("/{employeeId}/status")
     public ResponseEntity<EmployeeResponse> updateStatus(
             @PathVariable Long employeeId,
@@ -65,6 +74,22 @@ public class EmployeeController {
                 employeeService.updateEmployeeStatus(
                         employeeId,
                         enabled,
-                        authentication.getName()));
+                        authentication.getName()
+                )
+        );
+    }
+
+    // Permanently delete employee
+    @DeleteMapping("/{employeeId}")
+    public ResponseEntity<Void> deleteEmployee(
+            @PathVariable Long employeeId,
+            Authentication authentication) {
+
+        employeeService.deleteEmployee(
+                employeeId,
+                authentication.getName()
+        );
+
+        return ResponseEntity.noContent().build();
     }
 }

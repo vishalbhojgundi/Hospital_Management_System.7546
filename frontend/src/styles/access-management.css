@@ -354,3 +354,19 @@
         padding: 18px;
     }
 }
+.employee-delete-btn {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca !important;
+}
+
+.employee-delete-btn:hover {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
+}
+
+.employee-delete-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

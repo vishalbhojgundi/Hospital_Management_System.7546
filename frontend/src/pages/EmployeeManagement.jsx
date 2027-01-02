@@ -25,6 +25,7 @@ export default function EmployeeManagement() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // Load employees and roles
     const loadData = async () => {
         try {
             setLoading(true);
@@ -43,6 +44,7 @@ export default function EmployeeManagement() {
                     ? roleData.filter(role => role.enabled)
                     : []
             );
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -57,6 +59,7 @@ export default function EmployeeManagement() {
         loadData();
     }, []);
 
+    // Multiple role checkbox handler
     const toggleRole = (roleId, selectedIds, setSelectedIds) => {
         const currentIds = Array.isArray(selectedIds)
             ? selectedIds
@@ -69,6 +72,7 @@ export default function EmployeeManagement() {
         setSelectedIds(nextIds);
     };
 
+    // Create employee
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
@@ -90,8 +94,12 @@ export default function EmployeeManagement() {
             });
 
             setForm(emptyForm);
-            setSuccess("Employee created with assigned roles successfully.");
+            setSuccess(
+                "Employee created with assigned roles successfully."
+            );
+
             await loadData();
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -102,15 +110,21 @@ export default function EmployeeManagement() {
         }
     };
 
+    // Open role editor
     const openRoleEditor = (employee) => {
         setEditingEmployee(employee);
+
         setEditingRoleIds(
-            (employee.assignedRoleIds || []).map(Number)
+            Array.isArray(employee.assignedRoleIds)
+                ? employee.assignedRoleIds.map(Number)
+                : []
         );
+
         setError("");
         setSuccess("");
     };
 
+    // Save employee roles
     const saveEmployeeRoles = async () => {
         if (!editingEmployee) return;
 
@@ -133,7 +147,9 @@ export default function EmployeeManagement() {
             setEditingRoleIds([]);
 
             setSuccess("Employee roles updated successfully.");
+
             await loadData();
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -144,6 +160,7 @@ export default function EmployeeManagement() {
         }
     };
 
+    // Enable or disable employee
     const toggleStatus = async (employee) => {
         const nextStatus = !employee.enabled;
 
@@ -163,7 +180,9 @@ export default function EmployeeManagement() {
             );
 
             setSuccess("Employee account status updated.");
+
             await loadData();
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -172,12 +191,40 @@ export default function EmployeeManagement() {
         }
     };
 
-    const getAssignedRoleNames = (employee) => {
-        if (employee.assignedRoleNames?.length) {
-            return employee.assignedRoleNames.join(", ");
-        }
+    // Permanently delete employee
+    const deleteEmployee = async (employee) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to permanently delete employee "${employee.username}"?\n\nThis action cannot be undone.`
+        );
 
-        return "-";
+        if (!confirmed) return;
+
+        try {
+            setSaving(true);
+            setError("");
+            setSuccess("");
+
+            await employeeService.remove(employee.id);
+
+            if (editingEmployee?.id === employee.id) {
+                setEditingEmployee(null);
+                setEditingRoleIds([]);
+            }
+
+            setSuccess(
+                `Employee "${employee.username}" deleted successfully.`
+            );
+
+            await loadData();
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to delete employee account."
+            );
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
@@ -203,20 +250,23 @@ export default function EmployeeManagement() {
             {/* CREATE EMPLOYEE */}
 
             <section className="access-card">
+
                 <h2>Create Employee Account</h2>
 
                 <form onSubmit={handleSubmit}>
+
                     <div className="access-form-grid">
 
                         <div className="access-field">
                             <label>Username</label>
+
                             <input
                                 value={form.username}
                                 onChange={e =>
-                                    setForm({
-                                        ...form,
+                                    setForm(previous => ({
+                                        ...previous,
                                         username: e.target.value
-                                    })
+                                    }))
                                 }
                                 placeholder="Enter username"
                                 required
@@ -225,14 +275,15 @@ export default function EmployeeManagement() {
 
                         <div className="access-field">
                             <label>Email Address</label>
+
                             <input
                                 type="email"
                                 value={form.email}
                                 onChange={e =>
-                                    setForm({
-                                        ...form,
+                                    setForm(previous => ({
+                                        ...previous,
                                         email: e.target.value
-                                    })
+                                    }))
                                 }
                                 placeholder="Enter email"
                                 required
@@ -241,15 +292,16 @@ export default function EmployeeManagement() {
 
                         <div className="access-field">
                             <label>Password</label>
+
                             <input
                                 type="password"
                                 minLength={8}
                                 value={form.password}
                                 onChange={e =>
-                                    setForm({
-                                        ...form,
+                                    setForm(previous => ({
+                                        ...previous,
                                         password: e.target.value
-                                    })
+                                    }))
                                 }
                                 placeholder="Minimum 8 characters"
                                 required
@@ -259,14 +311,17 @@ export default function EmployeeManagement() {
                     </div>
 
                     <div className="employee-role-section">
+
                         <div className="employee-role-heading">
                             <h3>Assign Roles</h3>
+
                             <span>
                                 {form.roleIds.length} selected
                             </span>
                         </div>
 
                         <div className="employee-role-grid">
+
                             {roles.map(role => (
                                 <label
                                     key={role.id}
@@ -282,16 +337,17 @@ export default function EmployeeManagement() {
                                                 Number(role.id),
                                                 form.roleIds,
                                                 ids =>
-                                                    setForm({
-                                                        ...form,
+                                                    setForm(previous => ({
+                                                        ...previous,
                                                         roleIds: ids
-                                                    })
+                                                    }))
                                             )
                                         }
                                     />
 
                                     <span className="employee-role-info">
                                         <strong>{role.name}</strong>
+
                                         <small>
                                             {role.description ||
                                                 "Custom access role"}
@@ -299,6 +355,7 @@ export default function EmployeeManagement() {
                                     </span>
                                 </label>
                             ))}
+
                         </div>
 
                         {roles.length === 0 && (
@@ -306,6 +363,7 @@ export default function EmployeeManagement() {
                                 Create an enabled role before creating an employee.
                             </p>
                         )}
+
                     </div>
 
                     <button
@@ -315,18 +373,23 @@ export default function EmployeeManagement() {
                     >
                         {saving ? "Creating..." : "Create Employee"}
                     </button>
+
                 </form>
+
             </section>
 
             {/* EMPLOYEE LIST */}
 
             <section className="access-card">
+
                 <h2>Employee Accounts</h2>
 
                 {loading ? (
                     <p>Loading employees...</p>
                 ) : (
+
                     <div className="access-table-wrap">
+
                         <table className="access-table">
 
                             <thead>
@@ -342,15 +405,21 @@ export default function EmployeeManagement() {
                             </thead>
 
                             <tbody>
+
                                 {employees.length === 0 ? (
+
                                     <tr>
                                         <td colSpan="7">
                                             No employees found.
                                         </td>
                                     </tr>
+
                                 ) : (
+
                                     employees.map(employee => (
+
                                         <tr key={employee.id}>
+
                                             <td>{employee.id}</td>
 
                                             <td>{employee.username}</td>
@@ -359,6 +428,7 @@ export default function EmployeeManagement() {
 
                                             <td>
                                                 <div className="employee-assigned-roles">
+
                                                     {(employee.assignedRoleNames || []).map(
                                                         (name, index) => (
                                                             <span
@@ -369,6 +439,7 @@ export default function EmployeeManagement() {
                                                             </span>
                                                         )
                                                     )}
+
                                                 </div>
                                             </td>
 
@@ -419,24 +490,46 @@ export default function EmployeeManagement() {
                                                             : "Enable"}
                                                     </button>
 
+                                                    <button
+                                                        type="button"
+                                                        className="access-small-btn employee-delete-btn"
+                                                        disabled={saving}
+                                                        onClick={() =>
+                                                            deleteEmployee(employee)
+                                                        }
+                                                    >
+                                                        Delete
+                                                    </button>
+
                                                 </div>
                                             </td>
+
                                         </tr>
+
                                     ))
+
                                 )}
+
                             </tbody>
+
                         </table>
+
                     </div>
+
                 )}
+
             </section>
 
             {/* EDIT EMPLOYEE ROLES */}
 
             {editingEmployee && (
+
                 <div className="employee-modal-overlay">
+
                     <div className="employee-modal">
 
                         <div className="employee-modal-header">
+
                             <div>
                                 <h2>Manage Employee Roles</h2>
                                 <p>{editingEmployee.username}</p>
@@ -449,6 +542,7 @@ export default function EmployeeManagement() {
                             >
                                 ×
                             </button>
+
                         </div>
 
                         <p className="employee-modal-description">
@@ -457,11 +551,14 @@ export default function EmployeeManagement() {
                         </p>
 
                         <div className="employee-role-grid">
+
                             {roles.map(role => (
+
                                 <label
                                     key={role.id}
                                     className="employee-role-option"
                                 >
+
                                     <input
                                         type="checkbox"
                                         checked={editingRoleIds.includes(
@@ -477,17 +574,24 @@ export default function EmployeeManagement() {
                                     />
 
                                     <span className="employee-role-info">
+
                                         <strong>{role.name}</strong>
+
                                         <small>
                                             {role.description ||
                                                 "Custom access role"}
                                         </small>
+
                                     </span>
+
                                 </label>
+
                             ))}
+
                         </div>
 
                         <div className="employee-modal-footer">
+
                             <button
                                 type="button"
                                 className="access-small-btn"
@@ -499,15 +603,20 @@ export default function EmployeeManagement() {
                             <button
                                 type="button"
                                 className="access-primary-btn"
-                                disabled={saving || editingRoleIds.length === 0}
+                                disabled={
+                                    saving || editingRoleIds.length === 0
+                                }
                                 onClick={saveEmployeeRoles}
                             >
                                 {saving ? "Saving..." : "Save Roles"}
                             </button>
+
                         </div>
 
                     </div>
+
                 </div>
+
             )}
 
         </div>

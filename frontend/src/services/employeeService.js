@@ -1,13 +1,18 @@
+
 import api from "./api";
 
 const employeeService = {
+
     getAll: async () => {
         const response = await api.get("/employees");
         return response.data;
     },
 
     create: async (employeeData) => {
-        const response = await api.post("/employees", employeeData);
+        const response = await api.post(
+            "/employees",
+            employeeData
+        );
         return response.data;
     },
 
@@ -23,10 +28,20 @@ const employeeService = {
         const response = await api.patch(
             `/employees/${employeeId}/status`,
             null,
-            { params: { enabled } }
+            {
+                params: { enabled }
+            }
+        );
+        return response.data;
+    },
+
+    remove: async (employeeId) => {
+        const response = await api.delete(
+            `/employees/${employeeId}`
         );
         return response.data;
     }
+
 };
 
 export default employeeService;

@@ -1,3 +1,4 @@
+
 package com.hospital.service;
 
 import com.hospital.dto.EmployeeRequest;
@@ -35,20 +36,24 @@ public class EmployeeService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // Verify Super Admin
     private void checkSuperAdmin(String email) {
 
         User admin = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
-                        "Admin account not found"));
+                        "Admin account not found"
+                ));
 
         if (!"ADMIN".equalsIgnoreCase(admin.getRole())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Only Super Admin can manage employees");
+                    "Only Super Admin can manage employees"
+            );
         }
     }
 
+    // Create employee with multiple roles
     @Transactional
     public EmployeeResponse createEmployee(
             EmployeeRequest request,
@@ -58,23 +63,29 @@ public class EmployeeService {
 
         if (request.getUsername() == null ||
                 request.getUsername().isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Username is required");
+                    "Username is required"
+            );
         }
 
         if (request.getEmail() == null ||
                 request.getEmail().isBlank()) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Email is required");
+                    "Email is required"
+            );
         }
 
         if (request.getPassword() == null ||
                 request.getPassword().length() < 8) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Password must contain at least 8 characters");
+                    "Password must contain at least 8 characters"
+            );
         }
 
         Set<Role> roles = resolveEnabledRoles(request.getRoleIds());
@@ -85,20 +96,23 @@ public class EmployeeService {
         if (userRepository.existsByUsernameIgnoreCase(username)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Username already exists");
+                    "Username already exists"
+            );
         }
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Email already exists");
+                    "Email already exists"
+            );
         }
 
         User employee = new User();
         employee.setUsername(username);
         employee.setEmail(email);
         employee.setPassword(
-                passwordEncoder.encode(request.getPassword()));
+                passwordEncoder.encode(request.getPassword())
+        );
         employee.setRole("EMPLOYEE");
         employee.setAssignedRoles(roles);
         employee.setEnabled(true);
@@ -106,6 +120,7 @@ public class EmployeeService {
         return convert(userRepository.save(employee));
     }
 
+    // Get all employees
     @Transactional(readOnly = true)
     public List<EmployeeResponse> getAllEmployees(String adminEmail) {
 
@@ -119,6 +134,7 @@ public class EmployeeService {
                 .collect(Collectors.toList());
     }
 
+    // Assign multiple roles
     @Transactional
     public EmployeeResponse assignRoles(
             Long employeeId,
@@ -128,6 +144,7 @@ public class EmployeeService {
         checkSuperAdmin(adminEmail);
 
         User employee = getEmployee(employeeId);
+
         Set<Role> roles = resolveEnabledRoles(roleIds);
 
         employee.setAssignedRoles(roles);
@@ -135,6 +152,7 @@ public class EmployeeService {
         return convert(userRepository.save(employee));
     }
 
+    // Enable or disable employee
     @Transactional
     public EmployeeResponse updateEmployeeStatus(
             Long employeeId,
@@ -146,37 +164,57 @@ public class EmployeeService {
         if (enabled == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Enabled status is required");
+                    "Enabled status is required"
+            );
         }
 
         User employee = getEmployee(employeeId);
+
         employee.setEnabled(enabled);
 
         return convert(userRepository.save(employee));
     }
 
+    // Find employee
     private User getEmployee(Long employeeId) {
 
         User employee = userRepository.findById(employeeId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Employee not found"));
+                        "Employee not found"
+                ));
 
         if (!"EMPLOYEE".equalsIgnoreCase(employee.getRole())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Selected account is not a system employee");
+                    "Selected account is not a system employee"
+            );
         }
 
         return employee;
     }
 
+    // Permanently delete employee
+    @Transactional
+    public void deleteEmployee(
+            Long employeeId,
+            String adminEmail) {
+
+        checkSuperAdmin(adminEmail);
+
+        User employee = getEmployee(employeeId);
+
+        userRepository.delete(employee);
+    }
+
+    // Resolve and validate selected roles
     private Set<Role> resolveEnabledRoles(Set<Long> roleIds) {
 
         if (roleIds == null || roleIds.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "At least one role must be assigned");
+                    "At least one role must be assigned"
+            );
         }
 
         Set<Role> roles = new HashSet<>();
@@ -186,18 +224,21 @@ public class EmployeeService {
             if (roleId == null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Invalid role ID");
+                        "Invalid role ID"
+                );
             }
 
             Role role = roleRepository.findById(roleId)
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND,
-                            "Role not found: " + roleId));
+                            "Role not found: " + roleId
+                    ));
 
             if (!Boolean.TRUE.equals(role.getEnabled())) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Role is disabled: " + role.getName());
+                        "Role is disabled: " + role.getName()
+                );
             }
 
             roles.add(role);
@@ -206,6 +247,7 @@ public class EmployeeService {
         return roles;
     }
 
+    // Convert entity to response
     private EmployeeResponse convert(User user) {
 
         Set<Role> roles = user.getAssignedRoles() == null
@@ -226,7 +268,8 @@ public class EmployeeService {
                 .map(permission ->
                         permission.getModuleCode()
                                 + "_"
-                                + permission.getActionCode())
+                                + permission.getActionCode()
+                )
                 .collect(Collectors.toSet());
 
         return new EmployeeResponse(
