@@ -11,6 +11,7 @@ import "./styles/tables.css";
 import "./styles/patient.css";
 import "./styles/design-system.css";
 import "./styles/module-backgrounds.css";
+import "./styles/premium-theme.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>
