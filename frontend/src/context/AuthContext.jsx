@@ -21,17 +21,17 @@ export const AuthProvider = ({ children }) => {
             throw new Error("Access token missing from login response.");
         }
 
-        const loggedInUser = {
-            userId: data.userId,
-            username: data.username,
-            email: data.email,
-            role: data.role,
-            assignedRoleId: data.assignedRoleId,
-            assignedRoleName: data.assignedRoleName,
-            permissions: Array.isArray(data.permissions)
-                ? data.permissions
-                : []
-        };
+       const loggedInUser = {
+           userId: data.userId,
+           username: data.username,
+           email: data.email,
+           role: data.role,
+           assignedRoleIds: data.assignedRoleIds || [],
+           assignedRoleNames: data.assignedRoleNames || [],
+           permissions: Array.isArray(data.permissions)
+               ? data.permissions
+               : []
+       };
 
         localStorage.setItem("token", data.accessToken);
         localStorage.setItem("user", JSON.stringify(loggedInUser));

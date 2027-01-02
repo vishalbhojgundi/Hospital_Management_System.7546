@@ -9,13 +9,17 @@ const emptyForm = {
     username: "",
     email: "",
     password: "",
-    roleId: ""
+    roleIds: []
 };
 
 export default function EmployeeManagement() {
     const [employees, setEmployees] = useState([]);
     const [roles, setRoles] = useState([]);
     const [form, setForm] = useState(emptyForm);
+
+    const [editingEmployee, setEditingEmployee] = useState(null);
+    const [editingRoleIds, setEditingRoleIds] = useState([]);
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -30,7 +34,10 @@ export default function EmployeeManagement() {
                 roleService.getAll()
             ]);
 
-            setEmployees(Array.isArray(employeeData) ? employeeData : []);
+            setEmployees(
+                Array.isArray(employeeData) ? employeeData : []
+            );
+
             setRoles(
                 Array.isArray(roleData)
                     ? roleData.filter(role => role.enabled)
@@ -50,10 +57,27 @@ export default function EmployeeManagement() {
         loadData();
     }, []);
 
+    const toggleRole = (roleId, selectedIds, setSelectedIds) => {
+        const currentIds = Array.isArray(selectedIds)
+            ? selectedIds
+            : [];
+
+        const nextIds = currentIds.includes(roleId)
+            ? currentIds.filter(id => id !== roleId)
+            : [...currentIds, roleId];
+
+        setSelectedIds(nextIds);
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
         setSuccess("");
+
+        if (form.roleIds.length === 0) {
+            setError("Please select at least one role.");
+            return;
+        }
 
         try {
             setSaving(true);
@@ -62,11 +86,11 @@ export default function EmployeeManagement() {
                 username: form.username.trim(),
                 email: form.email.trim(),
                 password: form.password,
-                roleId: Number(form.roleId)
+                roleIds: form.roleIds
             });
 
             setForm(emptyForm);
-            setSuccess("Employee account created successfully.");
+            setSuccess("Employee created with assigned roles successfully.");
             await loadData();
         } catch (err) {
             setError(
@@ -78,34 +102,45 @@ export default function EmployeeManagement() {
         }
     };
 
-    const changeRole = async (employee) => {
-        const selectedRole = window.prompt(
-            `Enter the role ID for ${employee.username}:\n` +
-            roles.map(role => `${role.id} - ${role.name}`).join("\n"),
-            String(employee.assignedRoleId || "")
+    const openRoleEditor = (employee) => {
+        setEditingEmployee(employee);
+        setEditingRoleIds(
+            (employee.assignedRoleIds || []).map(Number)
         );
+        setError("");
+        setSuccess("");
+    };
 
-        if (selectedRole === null) return;
+    const saveEmployeeRoles = async () => {
+        if (!editingEmployee) return;
 
-        const roleId = Number(selectedRole);
-
-        if (!roles.some(role => role.id === roleId)) {
-            setError("Please enter a valid enabled role ID.");
+        if (editingRoleIds.length === 0) {
+            setError("An employee must have at least one role.");
             return;
         }
 
         try {
+            setSaving(true);
             setError("");
             setSuccess("");
 
-            await employeeService.assignRole(employee.id, roleId);
-            setSuccess("Employee role updated successfully.");
+            await employeeService.assignRoles(
+                editingEmployee.id,
+                editingRoleIds
+            );
+
+            setEditingEmployee(null);
+            setEditingRoleIds([]);
+
+            setSuccess("Employee roles updated successfully.");
             await loadData();
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                "Unable to update employee role."
+                "Unable to update employee roles."
             );
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -122,7 +157,11 @@ export default function EmployeeManagement() {
             setError("");
             setSuccess("");
 
-            await employeeService.updateStatus(employee.id, nextStatus);
+            await employeeService.updateStatus(
+                employee.id,
+                nextStatus
+            );
+
             setSuccess("Employee account status updated.");
             await loadData();
         } catch (err) {
@@ -133,27 +172,51 @@ export default function EmployeeManagement() {
         }
     };
 
+    const getAssignedRoleNames = (employee) => {
+        if (employee.assignedRoleNames?.length) {
+            return employee.assignedRoleNames.join(", ");
+        }
+
+        return "-";
+    };
+
     return (
         <div className="access-page">
+
             <PageHeader
                 title="Employee Management"
-                subtitle="Create system employee accounts and assign access roles."
+                subtitle="Create employee accounts and assign multiple access roles."
             />
 
-            {error && <div className="access-alert error">{error}</div>}
-            {success && <div className="access-alert success">{success}</div>}
+            {error && (
+                <div className="access-alert error">
+                    {error}
+                </div>
+            )}
+
+            {success && (
+                <div className="access-alert success">
+                    {success}
+                </div>
+            )}
+
+            {/* CREATE EMPLOYEE */}
 
             <section className="access-card">
                 <h2>Create Employee Account</h2>
 
                 <form onSubmit={handleSubmit}>
                     <div className="access-form-grid">
+
                         <div className="access-field">
                             <label>Username</label>
                             <input
                                 value={form.username}
                                 onChange={e =>
-                                    setForm({ ...form, username: e.target.value })
+                                    setForm({
+                                        ...form,
+                                        username: e.target.value
+                                    })
                                 }
                                 placeholder="Enter username"
                                 required
@@ -166,7 +229,10 @@ export default function EmployeeManagement() {
                                 type="email"
                                 value={form.email}
                                 onChange={e =>
-                                    setForm({ ...form, email: e.target.value })
+                                    setForm({
+                                        ...form,
+                                        email: e.target.value
+                                    })
                                 }
                                 placeholder="Enter email"
                                 required
@@ -180,30 +246,66 @@ export default function EmployeeManagement() {
                                 minLength={8}
                                 value={form.password}
                                 onChange={e =>
-                                    setForm({ ...form, password: e.target.value })
+                                    setForm({
+                                        ...form,
+                                        password: e.target.value
+                                    })
                                 }
                                 placeholder="Minimum 8 characters"
                                 required
                             />
                         </div>
 
-                        <div className="access-field">
-                            <label>Assign Role</label>
-                            <select
-                                value={form.roleId}
-                                onChange={e =>
-                                    setForm({ ...form, roleId: e.target.value })
-                                }
-                                required
-                            >
-                                <option value="">Select Role</option>
-                                {roles.map(role => (
-                                    <option key={role.id} value={role.id}>
-                                        {role.name}
-                                    </option>
-                                ))}
-                            </select>
+                    </div>
+
+                    <div className="employee-role-section">
+                        <div className="employee-role-heading">
+                            <h3>Assign Roles</h3>
+                            <span>
+                                {form.roleIds.length} selected
+                            </span>
                         </div>
+
+                        <div className="employee-role-grid">
+                            {roles.map(role => (
+                                <label
+                                    key={role.id}
+                                    className="employee-role-option"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={form.roleIds.includes(
+                                            Number(role.id)
+                                        )}
+                                        onChange={() =>
+                                            toggleRole(
+                                                Number(role.id),
+                                                form.roleIds,
+                                                ids =>
+                                                    setForm({
+                                                        ...form,
+                                                        roleIds: ids
+                                                    })
+                                            )
+                                        }
+                                    />
+
+                                    <span className="employee-role-info">
+                                        <strong>{role.name}</strong>
+                                        <small>
+                                            {role.description ||
+                                                "Custom access role"}
+                                        </small>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+
+                        {roles.length === 0 && (
+                            <p className="access-help">
+                                Create an enabled role before creating an employee.
+                            </p>
+                        )}
                     </div>
 
                     <button
@@ -213,14 +315,10 @@ export default function EmployeeManagement() {
                     >
                         {saving ? "Creating..." : "Create Employee"}
                     </button>
-
-                    {roles.length === 0 && (
-                        <p className="access-help">
-                            Create an enabled role before creating an employee.
-                        </p>
-                    )}
                 </form>
             </section>
+
+            {/* EMPLOYEE LIST */}
 
             <section className="access-card">
                 <h2>Employee Accounts</h2>
@@ -230,12 +328,13 @@ export default function EmployeeManagement() {
                 ) : (
                     <div className="access-table-wrap">
                         <table className="access-table">
+
                             <thead>
                                 <tr>
                                     <th>ID</th>
                                     <th>Username</th>
                                     <th>Email</th>
-                                    <th>Assigned Role</th>
+                                    <th>Assigned Roles</th>
                                     <th>Permissions</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -245,50 +344,172 @@ export default function EmployeeManagement() {
                             <tbody>
                                 {employees.length === 0 ? (
                                     <tr>
-                                        <td colSpan="7">No employees found.</td>
-                                    </tr>
-                                ) : employees.map(employee => (
-                                    <tr key={employee.id}>
-                                        <td>{employee.id}</td>
-                                        <td>{employee.username}</td>
-                                        <td>{employee.email}</td>
-                                        <td>{employee.assignedRoleName || "-"}</td>
-                                        <td>{employee.permissions?.length || 0}</td>
-                                        <td>
-                                            <span className={
-                                                employee.enabled
-                                                    ? "access-status active"
-                                                    : "access-status inactive"
-                                            }>
-                                                {employee.enabled ? "Active" : "Disabled"}
-                                            </span>
+                                        <td colSpan="7">
+                                            No employees found.
                                         </td>
-                                        <td>
-                                            <div className="access-actions">
-                                                <button
-                                                    className="access-small-btn"
-                                                    onClick={() => changeRole(employee)}
-                                                >
-                                                    Change Role
-                                                </button>
+                                    </tr>
+                                ) : (
+                                    employees.map(employee => (
+                                        <tr key={employee.id}>
+                                            <td>{employee.id}</td>
 
-                                                <button
-                                                    className={`access-small-btn ${
-                                                        employee.enabled ? "danger" : ""
-                                                    }`}
-                                                    onClick={() => toggleStatus(employee)}
+                                            <td>{employee.username}</td>
+
+                                            <td>{employee.email}</td>
+
+                                            <td>
+                                                <div className="employee-assigned-roles">
+                                                    {(employee.assignedRoleNames || []).map(
+                                                        (name, index) => (
+                                                            <span
+                                                                key={`${employee.id}-${name}-${index}`}
+                                                                className="employee-role-badge"
+                                                            >
+                                                                {name}
+                                                            </span>
+                                                        )
+                                                    )}
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                {employee.permissions?.length || 0}
+                                            </td>
+
+                                            <td>
+                                                <span
+                                                    className={
+                                                        employee.enabled
+                                                            ? "access-status active"
+                                                            : "access-status inactive"
+                                                    }
                                                 >
-                                                    {employee.enabled ? "Disable" : "Enable"}
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
+                                                    {employee.enabled
+                                                        ? "Active"
+                                                        : "Disabled"}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div className="access-actions">
+
+                                                    <button
+                                                        type="button"
+                                                        className="access-small-btn"
+                                                        onClick={() =>
+                                                            openRoleEditor(employee)
+                                                        }
+                                                    >
+                                                        Manage Roles
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        className={`access-small-btn ${
+                                                            employee.enabled
+                                                                ? "danger"
+                                                                : ""
+                                                        }`}
+                                                        onClick={() =>
+                                                            toggleStatus(employee)
+                                                        }
+                                                    >
+                                                        {employee.enabled
+                                                            ? "Disable"
+                                                            : "Enable"}
+                                                    </button>
+
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
                         </table>
                     </div>
                 )}
             </section>
+
+            {/* EDIT EMPLOYEE ROLES */}
+
+            {editingEmployee && (
+                <div className="employee-modal-overlay">
+                    <div className="employee-modal">
+
+                        <div className="employee-modal-header">
+                            <div>
+                                <h2>Manage Employee Roles</h2>
+                                <p>{editingEmployee.username}</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="employee-modal-close"
+                                onClick={() => setEditingEmployee(null)}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <p className="employee-modal-description">
+                            Select the roles this employee should have.
+                            Permissions from enabled roles will be combined.
+                        </p>
+
+                        <div className="employee-role-grid">
+                            {roles.map(role => (
+                                <label
+                                    key={role.id}
+                                    className="employee-role-option"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={editingRoleIds.includes(
+                                            Number(role.id)
+                                        )}
+                                        onChange={() =>
+                                            toggleRole(
+                                                Number(role.id),
+                                                editingRoleIds,
+                                                setEditingRoleIds
+                                            )
+                                        }
+                                    />
+
+                                    <span className="employee-role-info">
+                                        <strong>{role.name}</strong>
+                                        <small>
+                                            {role.description ||
+                                                "Custom access role"}
+                                        </small>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+
+                        <div className="employee-modal-footer">
+                            <button
+                                type="button"
+                                className="access-small-btn"
+                                onClick={() => setEditingEmployee(null)}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                className="access-primary-btn"
+                                disabled={saving || editingRoleIds.length === 0}
+                                onClick={saveEmployeeRoles}
+                            >
+                                {saving ? "Saving..." : "Save Roles"}
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
         </div>
     );
 }
