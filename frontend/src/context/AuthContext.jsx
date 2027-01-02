@@ -91,6 +91,40 @@ export const AuthProvider = ({ children }) => {
         );
     })();
 
+    // Check individual permission required by ProtectedRoute.
+    // Demo mode grants access to every module in this public demo.
+    const hasPermission = (requiredPermission) => {
+        if (DEMO_MODE || isAdmin) return true;
+
+        const permissions = user?.permissions;
+        if (!Array.isArray(permissions)) return false;
+
+        const required = String(requiredPermission || "").toUpperCase();
+
+        return permissions.some((permission) => {
+            if (typeof permission === "string") {
+                return permission.toUpperCase() === required ||
+                    permission.toUpperCase() === "ALL";
+            }
+
+            if (permission && typeof permission === "object") {
+                const candidates = [
+                    permission.code,
+                    permission.name,
+                    permission.permission,
+                    permission.permissionName,
+                    permission.key
+                ];
+
+                return candidates.some(
+                    value => String(value || "").toUpperCase() === required
+                );
+            }
+
+            return false;
+        });
+    };
+
     // Check module permissions
     const hasModuleAccess = (moduleName) => {
 
@@ -130,6 +164,7 @@ export const AuthProvider = ({ children }) => {
                 isAuthenticated,
                 isAdmin,
                 hasModuleAccess,
+                hasPermission,
                 login,
                 logout
             }}
