@@ -1812,3 +1812,1326 @@ tbody tr:hover {
         scroll-behavior: auto !important;
     }
 }
+/* =====================================================
+   CAREPOINT PREMIUM REDESIGN — MODULE CORRECTION
+   Targets actual classes in hospital-management(10).zip
+===================================================== */
+
+/* Common module canvas */
+.medical-records-page,
+.appointments-page,
+.doctors-page {
+    position: relative;
+    isolation: isolate;
+    padding: 28px !important;
+    border-radius: 18px;
+}
+
+/* Softer background-image overlay without changing image URLs */
+.medical-records-page::before,
+.appointments-page::before,
+.doctors-page::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    border-radius: inherit;
+    background: rgba(239, 246, 255, 0.42);
+    pointer-events: none;
+}
+
+/* Page heading */
+.medical-records-page .page-header h1,
+.appointments-page .page-header h1,
+.doctors-page .page-header h1 {
+    color: #15365e;
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.medical-records-page .page-header p,
+.appointments-page .page-header p,
+.doctors-page .page-header p {
+    color: #61748e;
+    font-size: 13px;
+}
+
+/* Medical records statistic grid */
+.mr-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.mr-summary-card {
+    position: relative;
+    min-height: 115px;
+    padding: 23px;
+    overflow: hidden;
+    border: 1px solid #e0e9f4;
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 10px 28px rgba(25, 55, 90, 0.08);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.mr-summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(25, 55, 90, 0.13);
+}
+
+.mr-summary-card span {
+    color: #70829a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mr-summary-card strong {
+    color: #174477;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+/* Medical records search */
+.mr-toolbar {
+    margin: 0 0 19px;
+}
+
+.mr-toolbar input {
+    width: min(100%, 480px);
+    min-height: 46px;
+    padding: 12px 15px;
+    border: 1px solid #dbe5f0;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 4px 12px rgba(20, 48, 85, .04);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.mr-toolbar input:focus {
+    border-color: #75a5f3;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .1);
+}
+
+/* Medical records table */
+.mr-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e0e9f3;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 12px 30px rgba(20, 48, 85, .08);
+}
+
+.mr-table {
+    min-width: 800px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.mr-table th {
+    padding: 16px;
+    color: #526984;
+    background: #f1f6fc;
+    border-bottom: 1px solid #e1eaf4;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+.mr-table td {
+    padding: 16px;
+    color: #435671;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 12px;
+}
+
+.mr-table tbody tr {
+    transition: background .2s ease;
+}
+
+.mr-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+.mr-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Medical records action buttons */
+.mr-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mr-actions button {
+    padding: 8px 12px;
+    border: 1px solid #d9e7fb;
+    border-radius: 8px;
+    background: #edf4ff;
+    color: #2059ad;
+    font-size: 11px;
+    font-weight: 700;
+    transition: all .2s ease;
+}
+
+.mr-actions button:hover {
+    transform: translateY(-2px);
+    background: #dceaff;
+}
+
+.mr-actions .mr-delete-btn {
+    border-color: #fbd5d5;
+    background: #fff0f0;
+    color: #c03939;
+}
+
+.mr-actions .mr-delete-btn:hover {
+    background: #ffe0e0;
+}
+
+/* Appointments search toolbar */
+.appointments-toolbar {
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.appointment-search-box {
+    min-height: 47px;
+    border: 1px solid #dce6f2;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 4px 13px rgba(20, 48, 85, .04);
+}
+
+.appointment-search-box:focus-within {
+    border-color: #76a6f3;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .09);
+}
+
+.appointment-search-box input {
+    font-size: 13px;
+}
+
+.appointment-record-count {
+    color: #657994;
+    font-weight: 650;
+}
+
+.appointment-refresh-button {
+    border: 1px solid #dce8f8;
+    border-radius: 10px;
+    background: #edf4ff;
+    transition: all .2s ease;
+}
+
+.appointment-refresh-button:hover {
+    transform: translateY(-2px);
+    background: #dceaff;
+}
+
+/* Appointments records panel */
+.appointments-table-card {
+    overflow-x: auto;
+    border: 1px solid #e0e9f3;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 12px 30px rgba(20, 48, 85, .08);
+}
+
+.appointments-table-heading {
+    min-width: 700px;
+    padding: 20px;
+}
+
+.appointments-table-heading h3 {
+    color: #18395f;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.appointments-table {
+    min-width: 850px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.appointments-table th {
+    padding: 15px;
+    color: #526984;
+    background: #f1f6fc;
+    border-bottom: 1px solid #e1eaf4;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.appointments-table td {
+    padding: 15px;
+    color: #435671;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 12px;
+}
+
+.appointments-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+/* Doctors search toolbar */
+.doctors-toolbar {
+    margin-bottom: 20px;
+}
+
+.doctor-search-box {
+    min-height: 47px;
+    border: 1px solid #dce6f2;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 4px 13px rgba(20, 48, 85, .04);
+}
+
+.doctor-search-box:focus-within {
+    border-color: #76a6f3;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .09);
+}
+
+.doctor-search-box input {
+    font-size: 13px;
+}
+
+/* Doctors table */
+.doctors-table-card {
+    overflow-x: auto;
+    border: 1px solid #e0e9f3;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 12px 30px rgba(20, 48, 85, .08);
+}
+
+.doctors-table {
+    min-width: 750px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.doctors-table th {
+    padding: 15px;
+    color: #526984;
+    background: #f1f6fc;
+    border-bottom: 1px solid #e1eaf4;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.doctors-table td {
+    padding: 15px;
+    color: #435671;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 12px;
+}
+
+.doctors-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+.doctors-table .doctor-name {
+    color: #203e63;
+    font-weight: 750;
+}
+
+.doctor-specialization {
+    padding: 6px 11px;
+    border: 1px solid #dce9fb;
+    border-radius: 8px;
+    background: #edf4ff;
+    color: #245cae;
+    font-weight: 700;
+}
+
+/* Shared add buttons */
+.appointment-add-button,
+.doctor-add-button,
+.mr-primary-btn {
+    min-height: 43px;
+    padding: 0 18px;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3981f2, #1e55cf);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+    box-shadow: 0 6px 15px rgba(37, 99, 235, .18);
+    transition: all .22s ease;
+}
+
+.appointment-add-button:hover,
+.doctor-add-button:hover,
+.mr-primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .25);
+}
+
+/* Responsive layout */
+@media (max-width: 850px) {
+    .medical-records-page,
+    .appointments-page,
+    .doctors-page {
+        padding: 18px !important;
+    }
+
+    .mr-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .mr-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .medical-records-page .page-header h1,
+    .appointments-page .page-header h1,
+    .doctors-page .page-header h1 {
+        font-size: 23px;
+    }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .mr-summary-card,
+    .mr-actions button,
+    .appointment-add-button,
+    .doctor-add-button {
+        transition: none !important;
+    }
+}
+/* ==========================================================
+   CAREPOINT — COMPLETE HOSPITAL MANAGEMENT SYSTEM UI
+   Shared styling for ALL modules
+   Preserve existing module background image URLs.
+========================================================== */
+
+:root {
+    --cp-primary: #2563eb;
+    --cp-primary-dark: #1749a5;
+    --cp-navy: #102744;
+    --cp-heading: #18385f;
+    --cp-text: #425671;
+    --cp-muted: #7a8ba1;
+    --cp-border: #e0e9f3;
+    --cp-surface: #ffffff;
+    --cp-background: #f3f7fc;
+    --cp-radius: 16px;
+    --cp-shadow: 0 9px 28px rgba(22, 51, 86, .075);
+    --cp-shadow-hover: 0 16px 38px rgba(22, 51, 86, .13);
+}
+
+/* ==========================================================
+   1. GLOBAL APPLICATION
+========================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+.main-content {
+    min-width: 0;
+    background: var(--cp-background);
+}
+
+.page-content {
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.page-container {
+    min-width: 0;
+    width: 100%;
+}
+
+.dashboard-page,
+.patients-page,
+.doctors-page,
+.appointments-page,
+.admissions-page,
+.medical-records-page,
+.billing-page,
+.payments-page,
+.laboratory-page,
+.rooms-page,
+.staff-page {
+    color: var(--cp-text);
+}
+
+/* Keep module backgrounds and image URLs intact.
+   Add a subtle overlay behind content, not over the images. */
+
+.patients-page,
+.doctors-page,
+.appointments-page,
+.admissions-page,
+.medical-records-page,
+.billing-page,
+.payments-page,
+.laboratory-page,
+.rooms-page,
+.staff-page {
+    border-radius: 17px;
+}
+
+/* ==========================================================
+   2. PAGE HEADINGS
+========================================================== */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    margin: 0;
+    color: var(--cp-heading);
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.page-header p {
+    margin: 8px 0 0;
+    color: var(--cp-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ==========================================================
+   3. COMMON CARD DESIGN
+========================================================== */
+
+.patient-filter-panel,
+.patient-table-card,
+.appointments-table-card,
+.doctors-table-card,
+.mr-summary-card,
+.mr-table-wrapper,
+.admission-stat-card,
+.admission-table-card,
+.billing-stat,
+.billing-table-wrap,
+.payments-stat,
+.payments-table-wrap,
+.lab-stat-card,
+.lab-table-card,
+.room-stat-card,
+.room-table-card,
+.staff-stat-card,
+.staff-table-card {
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius);
+    background: rgba(255, 255, 255, .96);
+    box-shadow: var(--cp-shadow);
+    transition:
+        box-shadow .25s ease,
+        border-color .25s ease,
+        transform .25s ease;
+}
+
+.patient-filter-panel:hover,
+.patient-table-card:hover,
+.appointments-table-card:hover,
+.doctors-table-card:hover,
+.mr-summary-card:hover,
+.admission-stat-card:hover,
+.billing-stat:hover,
+.payments-stat:hover,
+.lab-stat-card:hover,
+.room-stat-card:hover,
+.staff-stat-card:hover {
+    border-color: #cbdcf0;
+    box-shadow: var(--cp-shadow-hover);
+}
+
+/* ==========================================================
+   4. STATISTIC GRIDS — ALL MODULES
+========================================================== */
+
+.patient-summary,
+.mr-summary,
+.admission-stats,
+.billing-stats,
+.payments-stats,
+.lab-stats,
+.room-stats,
+.staff-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 23px;
+}
+
+.patient-summary > *,
+.mr-summary > *,
+.admission-stats > *,
+.billing-stats > *,
+.payments-stats > *,
+.lab-stats > *,
+.room-stats > *,
+.staff-stats > * {
+    min-width: 0;
+}
+
+.mr-summary-card,
+.admission-stat-card,
+.billing-stat,
+.payments-stat,
+.lab-stat-card,
+.room-stat-card,
+.staff-stat-card {
+    padding: 21px;
+}
+
+.mr-summary-card strong,
+.admission-stat-card strong,
+.billing-stat strong,
+.payments-stat strong,
+.lab-stat-card strong,
+.room-stat-card strong,
+.staff-stat-card strong {
+    display: block;
+    margin-top: 10px;
+    color: var(--cp-heading);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.mr-summary-card span,
+.admission-stat-card span,
+.billing-stat span,
+.payments-stat span,
+.lab-stat-card span,
+.room-stat-card span,
+.staff-stat-card span {
+    color: var(--cp-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Patient summary */
+.patient-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.patient-summary-icon,
+.admission-stat-icon {
+    border-radius: 12px;
+}
+
+/* ==========================================================
+   5. SEARCH AND TOOLBARS — ALL MODULES
+========================================================== */
+
+.patient-filter,
+.patient-search,
+.appointments-toolbar,
+.doctors-toolbar,
+.admission-toolbar,
+.billing-toolbar,
+.payments-toolbar,
+.lab-toolbar,
+.room-toolbar,
+.staff-toolbar,
+.mr-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 19px;
+}
+
+.patient-search,
+.appointment-search-box,
+.doctor-search-box,
+.admission-search,
+.billing-toolbar input,
+.payments-toolbar input,
+.lab-search,
+.room-search,
+.staff-search,
+.mr-toolbar input {
+    min-height: 46px;
+    border: 1px solid #dce6f1;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .97);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.patient-search:focus-within,
+.appointment-search-box:focus-within,
+.doctor-search-box:focus-within,
+.admission-search:focus-within,
+.billing-toolbar input:focus,
+.payments-toolbar input:focus,
+.lab-search:focus,
+.room-search:focus,
+.staff-search:focus,
+.mr-toolbar input:focus {
+    border-color: #78a8f5;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .09);
+}
+
+.patient-search input,
+.appointment-search-box input,
+.doctor-search-box input,
+.mr-toolbar input,
+.lab-search,
+.room-search,
+.staff-search {
+    color: var(--cp-text);
+    font-size: 13px;
+}
+
+/* ==========================================================
+   6. BUTTONS — ALL MODULES
+========================================================== */
+
+.patient-primary-button,
+.appointment-add-button,
+.doctor-add-button,
+.admission-primary-btn,
+.billing-primary-btn,
+.payments-primary-btn,
+.lab-primary-button,
+.room-primary-button,
+.staff-primary-button,
+.mr-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 17px;
+    color: #fff;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3981f2, #1e55cf);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, .17);
+    font-size: 12px;
+    font-weight: 750;
+    transition: all .22s ease;
+}
+
+.patient-primary-button:hover,
+.appointment-add-button:hover,
+.doctor-add-button:hover,
+.admission-primary-btn:hover,
+.billing-primary-btn:hover,
+.payments-primary-btn:hover,
+.lab-primary-button:hover,
+.room-primary-button:hover,
+.staff-primary-button:hover,
+.mr-primary-btn:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 23px rgba(37, 99, 235, .25);
+}
+
+.patient-refresh-button,
+.appointment-refresh-button,
+.admission-refresh-btn,
+.room-refresh-button,
+.staff-refresh-button,
+.lab-refresh-button {
+    display: inline-grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    color: var(--cp-primary);
+    border: 1px solid #dce8f8;
+    border-radius: 10px;
+    background: #f0f6ff;
+    transition: all .2s ease;
+}
+
+.patient-refresh-button:hover,
+.appointment-refresh-button:hover,
+.admission-refresh-btn:hover,
+.room-refresh-button:hover,
+.staff-refresh-button:hover,
+.lab-refresh-button:hover {
+    transform: rotate(25deg);
+    background: #e2edff;
+}
+
+/* ==========================================================
+   7. ALL DATA TABLES
+========================================================== */
+
+.data-table,
+.patient-table-card table,
+.appointments-table,
+.doctors-table,
+.mr-table,
+.admission-table,
+.billing-table,
+.payments-table,
+.table-container table,
+.lab-table-card table,
+.room-table-card table,
+.staff-table-card table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.patient-table-card,
+.appointments-table-card,
+.doctors-table-card,
+.mr-table-wrapper,
+.admission-table-card,
+.billing-table-wrap,
+.payments-table-wrap,
+.lab-table-card,
+.room-table-card,
+.staff-table-card,
+.table-container {
+    overflow-x: auto;
+}
+
+.data-table th,
+.patient-table-card th,
+.appointments-table th,
+.doctors-table th,
+.mr-table th,
+.admission-table th,
+.billing-table th,
+.payments-table th,
+.table-container th,
+.lab-table-card th,
+.room-table-card th,
+.staff-table-card th {
+    padding: 15px;
+    color: #526983;
+    border-bottom: 1px solid #e1eaf4;
+    background: #f1f6fc;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .55px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.data-table td,
+.patient-table-card td,
+.appointments-table td,
+.doctors-table td,
+.mr-table td,
+.admission-table td,
+.billing-table td,
+.payments-table td,
+.table-container td,
+.lab-table-card td,
+.room-table-card td,
+.staff-table-card td {
+    padding: 14px 15px;
+    color: var(--cp-text);
+    border-bottom: 1px solid #edf1f6;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.data-table tbody tr,
+.patient-table-card tbody tr,
+.appointments-table tbody tr,
+.doctors-table tbody tr,
+.mr-table tbody tr,
+.admission-table tbody tr,
+.billing-table tbody tr,
+.payments-table tbody tr,
+.table-container tbody tr,
+.lab-table-card tbody tr,
+.room-table-card tbody tr,
+.staff-table-card tbody tr {
+    transition: background .18s ease;
+}
+
+.data-table tbody tr:hover,
+.patient-table-card tbody tr:hover,
+.appointments-table tbody tr:hover,
+.doctors-table tbody tr:hover,
+.mr-table tbody tr:hover,
+.admission-table tbody tr:hover,
+.billing-table tbody tr:hover,
+.payments-table tbody tr:hover,
+.table-container tbody tr:hover,
+.lab-table-card tbody tr:hover,
+.room-table-card tbody tr:hover,
+.staff-table-card tbody tr:hover {
+    background: #f4f8ff;
+}
+
+.data-table tbody tr:last-child td,
+.patient-table-card tbody tr:last-child td,
+.appointments-table tbody tr:last-child td,
+.doctors-table tbody tr:last-child td,
+.mr-table tbody tr:last-child td,
+.admission-table tbody tr:last-child td,
+.billing-table tbody tr:last-child td,
+.payments-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* ==========================================================
+   8. ACTION BUTTONS
+========================================================== */
+
+.patient-actions,
+.appointment-actions,
+.doctor-action-buttons,
+.mr-actions,
+.admission-actions,
+.billing-actions,
+.payment-actions,
+.lab-actions,
+.room-actions,
+.staff-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.patient-actions button,
+.appointment-edit-button,
+.doctor-edit-button,
+.mr-actions button,
+.admission-actions button,
+.billing-actions button,
+.payment-actions button,
+.lab-actions button,
+.room-actions button,
+.staff-actions button {
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: all .2s ease;
+}
+
+.patient-actions button:hover,
+.appointment-edit-button:hover,
+.doctor-edit-button:hover,
+.mr-actions button:hover,
+.admission-actions button:hover,
+.billing-actions button:hover,
+.payment-actions button:hover,
+.lab-actions button:hover,
+.room-actions button:hover,
+.staff-actions button:hover {
+    transform: translateY(-2px);
+}
+
+/* Delete buttons */
+.appointment-delete-button,
+.doctor-delete-button,
+.mr-delete-btn,
+.billing-delete,
+.payment-delete,
+.delete-action {
+    border-radius: 8px;
+}
+
+/* ==========================================================
+   9. FORM DESIGN
+========================================================== */
+
+.form-container,
+.admission-modal,
+.billing-modal,
+.payment-modal,
+.lab-modal,
+.room-modal,
+.staff-modal,
+.mr-modal {
+    border: 1px solid var(--cp-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 20px 55px rgba(20, 45, 80, .14);
+}
+
+.form-container {
+    padding: 26px;
+}
+
+.admission-form-grid,
+.lab-form-grid,
+.room-form-grid,
+.staff-form-grid,
+.mr-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.admission-form-group,
+.lab-form-grid > *,
+.room-form-grid > *,
+.staff-form-grid > *,
+.mr-form-grid > * {
+    min-width: 0;
+}
+
+.admission-form-group label,
+.lab-modal label,
+.room-modal label,
+.staff-modal label,
+.mr-modal label,
+.form-container label {
+    display: block;
+    margin-bottom: 7px;
+    color: #405675;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admission-form-group input,
+.admission-form-group select,
+.admission-form-group textarea,
+.lab-modal input,
+.lab-modal select,
+.lab-modal textarea,
+.room-modal input,
+.room-modal select,
+.room-modal textarea,
+.staff-modal input,
+.staff-modal select,
+.staff-modal textarea,
+.mr-modal input,
+.mr-modal select,
+.mr-modal textarea,
+.form-container input,
+.form-container select,
+.form-container textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 11px 13px;
+    color: #263b59;
+    border: 1px solid #dce5f0;
+    border-radius: 10px;
+    background: #fff;
+    transition: all .2s ease;
+}
+
+.admission-form-group input:focus,
+.admission-form-group select:focus,
+.admission-form-group textarea:focus,
+.lab-modal input:focus,
+.lab-modal select:focus,
+.room-modal input:focus,
+.room-modal select:focus,
+.staff-modal input:focus,
+.staff-modal select:focus,
+.mr-modal input:focus,
+.mr-modal select:focus,
+.form-container input:focus,
+.form-container select:focus,
+.form-container textarea:focus {
+    border-color: #78a8f5;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .09);
+}
+
+.full-width,
+.admission-form-group.full-width,
+.lab-full-width,
+.staff-full-width,
+.mr-full-width {
+    grid-column: 1 / -1;
+}
+
+/* ==========================================================
+   10. MODALS
+========================================================== */
+
+.admission-modal-backdrop,
+.billing-modal-backdrop,
+.payment-modal-backdrop,
+.lab-modal-overlay,
+.room-modal-overlay,
+.staff-modal-overlay,
+.mr-modal-overlay {
+    backdrop-filter: blur(6px);
+}
+
+.admission-modal,
+.billing-modal,
+.payment-modal,
+.lab-modal,
+.room-modal,
+.staff-modal,
+.mr-modal {
+    max-width: min(700px, calc(100vw - 28px));
+    max-height: calc(100vh - 35px);
+    overflow-y: auto;
+}
+
+.admission-modal-header,
+.billing-modal-heading,
+.payment-modal-heading,
+.lab-modal-header,
+.room-modal-header,
+.staff-modal-header,
+.mr-modal-header {
+    border-bottom: 1px solid #e7edf5;
+}
+
+.admission-modal-actions,
+.billing-modal-actions,
+.payment-modal-actions,
+.lab-modal-footer,
+.room-modal-footer,
+.staff-modal-footer,
+.mr-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 17px;
+}
+
+/* ==========================================================
+   11. STATUS AND EMPTY STATES
+========================================================== */
+
+.blood-group-badge,
+.doctor-specialization,
+.status-badge,
+.payment-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border: 1px solid #dce9fb;
+    border-radius: 30px;
+    background: #edf4ff;
+    color: #245cae;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.patient-empty-state,
+.appointment-empty,
+.doctor-empty,
+.mr-empty,
+.admission-empty,
+.billing-empty,
+.payments-empty,
+.lab-empty,
+.room-empty,
+.staff-empty {
+    padding: 35px 18px;
+    color: #8291a6;
+    text-align: center;
+}
+
+.patient-error,
+.appointment-error,
+.mr-error,
+.admission-alert-error,
+.billing-error,
+.payment-error,
+.lab-error,
+.room-error,
+.staff-error {
+    padding: 12px 15px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fff5f5;
+    color: #b42318;
+}
+
+/* ==========================================================
+   12. DASHBOARD
+========================================================== */
+
+.dashboard-page {
+    min-width: 0;
+}
+
+.dashboard-page .dashboard-card,
+.dashboard-page .dashboard-panel {
+    border: 1px solid var(--cp-border);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: var(--cp-shadow);
+}
+
+.dashboard-page .dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--cp-shadow-hover);
+}
+
+/* ==========================================================
+   13. ACCESS MANAGEMENT
+========================================================== */
+
+.access-card,
+.role-card,
+.employee-card {
+    padding: 22px;
+    border: 1px solid var(--cp-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--cp-shadow);
+}
+
+.access-card h2,
+.role-card h2,
+.employee-card h2 {
+    color: var(--cp-heading);
+    font-weight: 800;
+}
+
+/* ==========================================================
+   14. GLOBAL ANIMATIONS
+========================================================== */
+
+@keyframes carepointFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-container {
+    animation: carepointFadeIn .35s ease both;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    transition-duration: .2s;
+}
+
+/* ==========================================================
+   15. RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 1100px) {
+    .patient-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mr-summary,
+    .admission-stats,
+    .billing-stats,
+    .payments-stats,
+    .lab-stats,
+    .room-stats,
+    .staff-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding: 18px 14px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-header h1 {
+        font-size: 23px;
+    }
+
+    .patient-summary,
+    .mr-summary,
+    .admission-stats,
+    .billing-stats,
+    .payments-stats,
+    .lab-stats,
+    .room-stats,
+    .staff-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .patient-filter,
+    .appointments-toolbar,
+    .doctors-toolbar,
+    .admission-toolbar,
+    .billing-toolbar,
+    .payments-toolbar,
+    .lab-toolbar,
+    .room-toolbar,
+    .staff-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .admission-form-grid,
+    .lab-form-grid,
+    .room-form-grid,
+    .staff-form-grid,
+    .mr-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width,
+    .admission-form-group.full-width,
+    .lab-full-width,
+    .staff-full-width,
+    .mr-full-width {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .patient-summary,
+    .mr-summary,
+    .admission-stats,
+    .billing-stats,
+    .payments-stats,
+    .lab-stats,
+    .room-stats,
+    .staff-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .form-container {
+        padding: 17px;
+    }
+}
+
+/* ==========================================================
+   16. ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
