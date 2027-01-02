@@ -11,57 +11,12 @@ const demoUser = {
     username: "Admin",
     email: "admin@hospital.com",
     role: "ADMIN",
+    roles: ["ADMIN"],
     permissions: ["ALL"]
 };
 
-const getRoleNames = (user) => {
-    if (!user) return [];
-
-    const names = [
-        user.role,
-        user.roleName,
-        ...(Array.isArray(user.roles)
-            ? user.roles.map(role =>
-                typeof role === "string" ? role : role?.name
-            )
-            : []),
-        ...(Array.isArray(user.assignedRoles)
-            ? user.assignedRoles.map(role => role?.name)
-            : [])
-    ];
-
-    return names
-        .filter(Boolean)
-        .map(name => String(name).toUpperCase());
-};
-
-const getPermissions = (user) => {
-    if (!user) return [];
-
-    const permissions = [
-        ...(Array.isArray(user.permissions) ? user.permissions : [])
-    ];
-
-    if (Array.isArray(user.assignedRoles)) {
-        user.assignedRoles.forEach(role => {
-            if (Array.isArray(role?.permissions)) {
-                permissions.push(...role.permissions);
-            }
-        });
-    }
-
-    if (Array.isArray(user.roles)) {
-        user.roles.forEach(role => {
-            if (Array.isArray(role?.permissions)) {
-                permissions.push(...role.permissions);
-            }
-        });
-    }
-
-    return permissions;
-};
-
 export const AuthProvider = ({ children }) => {
+
     const [token, setToken] = useState(() => {
         if (DEMO_MODE) return "demo-token";
         return localStorage.getItem("token");
@@ -70,56 +25,12 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(() => {
         if (DEMO_MODE) return demoUser;
 
-        try {
-            const savedUser = localStorage.getItem("user");
-            return savedUser ? JSON.parse(savedUser) : null;
-        } catch {
-            return null;
-        }
+        const savedUser = localStorage.getItem("user");
+        return savedUser ? JSON.parse(savedUser) : null;
     });
 
-    const roleNames = getRoleNames(user);
-
-    const isAdmin =
-        DEMO_MODE ||
-        roleNames.includes("ADMIN") ||
-        roleNames.includes("SUPER_ADMIN");
-
-    const hasModuleAccess = (moduleName) => {
-        if (DEMO_MODE || isAdmin) return true;
-
-        const permissions = getPermissions(user);
-
-        return permissions.some(permission => {
-            if (typeof permission === "string") {
-                const value = permission.toUpperCase();
-
-                return (
-                    value === "ALL" ||
-                    value === moduleName ||
-                    value === `${moduleName}:VIEW` ||
-                    value === `${moduleName}_VIEW`
-                );
-            }
-
-            if (permission && typeof permission === "object") {
-                const module = String(
-                    permission.module ||
-                    permission.moduleName ||
-                    ""
-                ).toUpperCase();
-
-                return (
-                    module === moduleName &&
-                    permission.enabled !== false
-                );
-            }
-
-            return false;
-        });
-    };
-
     const login = async (email, password) => {
+
         if (DEMO_MODE) {
             setToken("demo-token");
             setUser(demoUser);
@@ -134,9 +45,7 @@ export const AuthProvider = ({ children }) => {
         const receivedToken = data.accessToken;
 
         if (!receivedToken) {
-            throw new Error(
-                "Login response does not contain an access token."
-            );
+            throw new Error("Login response does not contain an access token.");
         }
 
         localStorage.setItem("token", receivedToken);
@@ -151,6 +60,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = () => {
+
         if (!DEMO_MODE) {
             authService.logout();
             localStorage.removeItem("token");
@@ -159,6 +69,55 @@ export const AuthProvider = ({ children }) => {
 
         setToken(null);
         setUser(null);
+    };
+
+    // Check administrator role
+    const isAdmin = (() => {
+        if (DEMO_MODE) return true;
+
+        const roles = [
+            user?.role,
+            ...(Array.isArray(user?.roles)
+                ? user.roles.map(role =>
+                    typeof role === "string" ? role : role?.name
+                )
+                : [])
+        ];
+
+        return roles.some(role =>
+            ["ADMIN", "SUPER_ADMIN"].includes(
+                String(role || "").toUpperCase()
+            )
+        );
+    })();
+
+    // Check module permissions
+    const hasModuleAccess = (moduleName) => {
+
+        if (DEMO_MODE || isAdmin) return true;
+
+        const permissions = user?.permissions;
+
+        if (!Array.isArray(permissions)) return false;
+
+        return permissions.some(permission => {
+
+            if (typeof permission === "string") {
+                return permission === "ALL" ||
+                    permission.toUpperCase().startsWith(
+                        moduleName.toUpperCase()
+                    );
+            }
+
+            if (typeof permission === "object" && permission !== null) {
+                return (
+                    permission.module?.toUpperCase() ===
+                    moduleName.toUpperCase()
+                );
+            }
+
+            return false;
+        });
     };
 
     const isAuthenticated = DEMO_MODE || Boolean(token);
