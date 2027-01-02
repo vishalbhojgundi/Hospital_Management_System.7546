@@ -1,4 +1,3 @@
-
 package com.hospital.controller;
 
 import com.hospital.dto.EmployeeRequest;
@@ -11,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -22,19 +22,18 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
-    // Create a system employee account
     @PostMapping
     public ResponseEntity<EmployeeResponse> createEmployee(
             @RequestBody EmployeeRequest request,
             Authentication authentication) {
 
         EmployeeResponse response = employeeService.createEmployee(
-                request, authentication.getName());
+                request,
+                authentication.getName());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Get all system employees
     @GetMapping
     public ResponseEntity<List<EmployeeResponse>> getAllEmployees(
             Authentication authentication) {
@@ -43,19 +42,19 @@ public class EmployeeController {
                 employeeService.getAllEmployees(authentication.getName()));
     }
 
-    // Assign or change employee role
-    @PutMapping("/{employeeId}/role/{roleId}")
-    public ResponseEntity<EmployeeResponse> assignRole(
+    @PutMapping("/{employeeId}/roles")
+    public ResponseEntity<EmployeeResponse> assignRoles(
             @PathVariable Long employeeId,
-            @PathVariable Long roleId,
+            @RequestBody Set<Long> roleIds,
             Authentication authentication) {
 
         return ResponseEntity.ok(
-                employeeService.assignRole(
-                        employeeId, roleId, authentication.getName()));
+                employeeService.assignRoles(
+                        employeeId,
+                        roleIds,
+                        authentication.getName()));
     }
 
-    // Enable or disable employee account
     @PatchMapping("/{employeeId}/status")
     public ResponseEntity<EmployeeResponse> updateStatus(
             @PathVariable Long employeeId,
@@ -64,6 +63,8 @@ public class EmployeeController {
 
         return ResponseEntity.ok(
                 employeeService.updateEmployeeStatus(
-                        employeeId, enabled, authentication.getName()));
+                        employeeId,
+                        enabled,
+                        authentication.getName()));
     }
 }

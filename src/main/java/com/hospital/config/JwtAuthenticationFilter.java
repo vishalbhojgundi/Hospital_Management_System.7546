@@ -1,4 +1,3 @@
-
 package com.hospital.config;
 
 import com.hospital.entity.Permission;
@@ -84,22 +83,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         authorities.add(
                                 new SimpleGrantedAuthority("ROLE_EMPLOYEE"));
 
-                        Role assignedRole = user.getAssignedRole();
+                        if (user.getAssignedRoles() != null) {
 
-                        if (assignedRole != null &&
-                                Boolean.TRUE.equals(assignedRole.getEnabled()) &&
-                                assignedRole.getPermissions() != null) {
+                            for (Role role : user.getAssignedRoles()) {
 
-                            for (Permission permission :
-                                    assignedRole.getPermissions()) {
+                                if (!Boolean.TRUE.equals(role.getEnabled()) ||
+                                        role.getPermissions() == null) {
+                                    continue;
+                                }
 
-                                String authority =
-                                        permission.getModuleCode()
-                                                + "_"
-                                                + permission.getActionCode();
+                                for (Permission permission :
+                                        role.getPermissions()) {
 
-                                authorities.add(
-                                        new SimpleGrantedAuthority(authority));
+                                    String authority =
+                                            permission.getModuleCode()
+                                                    + "_"
+                                                    + permission.getActionCode();
+
+                                    authorities.add(
+                                            new SimpleGrantedAuthority(authority));
+                                }
                             }
                         }
                     }

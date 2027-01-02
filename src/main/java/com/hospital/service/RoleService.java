@@ -153,7 +153,6 @@ public class RoleService {
     }
 
     // Delete role
-    // Delete role
     @Transactional
     public void deleteRole(Long id, String email) {
 
@@ -161,24 +160,23 @@ public class RoleService {
 
         Role role = findRole(id);
 
-        // Check whether any employee is using this role
         boolean roleAssigned = userRepository.findAll()
                 .stream()
                 .anyMatch(user ->
-                        user.getAssignedRole() != null &&
-                                user.getAssignedRole().getId().equals(id)
+                        user.getAssignedRoles() != null &&
+                                user.getAssignedRoles().stream()
+                                        .anyMatch(assignedRole ->
+                                                assignedRole.getId().equals(id))
                 );
 
         if (roleAssigned) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Cannot delete this role because employees are assigned to it"
-            );
+                    "Cannot delete this role because employees are assigned to it");
         }
 
         roleRepository.delete(role);
     }
-
     // Find role
     private Role findRole(Long id) {
 

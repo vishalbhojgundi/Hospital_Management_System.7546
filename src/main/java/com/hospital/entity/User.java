@@ -1,8 +1,9 @@
-
 package com.hospital.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -25,10 +26,14 @@ public class User {
     @Column(nullable = false, length = 30)
     private String role;
 
-    // Custom role assigned by Super Admin to system employees
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "assigned_role_id")
-    private Role assignedRole;
+    // Multiple custom roles assigned to one employee
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<Role> assignedRoles = new HashSet<>();
 
     private Boolean enabled;
 
@@ -39,8 +44,13 @@ public class User {
 
     @PrePersist
     public void prePersist() {
-        if (enabled == null) enabled = true;
-        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (enabled == null) {
+            enabled = true;
+        }
+
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 
     public Long getId() {
@@ -83,12 +93,14 @@ public class User {
         this.role = role;
     }
 
-    public Role getAssignedRole() {
-        return assignedRole;
+    public Set<Role> getAssignedRoles() {
+        return assignedRoles;
     }
 
-    public void setAssignedRole(Role assignedRole) {
-        this.assignedRole = assignedRole;
+    public void setAssignedRoles(Set<Role> assignedRoles) {
+        this.assignedRoles = assignedRoles != null
+                ? assignedRoles
+                : new HashSet<>();
     }
 
     public Boolean getEnabled() {

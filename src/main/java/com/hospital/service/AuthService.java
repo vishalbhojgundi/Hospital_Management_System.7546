@@ -1,4 +1,3 @@
-
 package com.hospital.service;
 
 import com.hospital.entity.User;
@@ -11,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -32,7 +32,6 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    // Create the first ADMIN account only
     @Transactional
     public User createFirstAdmin(User user) {
 
@@ -42,16 +41,13 @@ public class AuthService {
         }
 
         user.setRole("ADMIN");
-        user.setAssignedRole(null);
+        user.setAssignedRoles(new HashSet<>());
         user.setEnabled(true);
-
-        user.setPassword(
-                passwordEncoder.encode(user.getPassword()));
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(user);
     }
 
-    // Login
     @Transactional(readOnly = true)
     public Map<String, Object> login(String email, String password) {
 
@@ -67,14 +63,17 @@ public class AuthService {
             throw new RuntimeException("Invalid email or password");
         }
 
-        // Validate account role and employee assignment before issuing JWT
+        Set<Role> assignedRoles = user.getAssignedRoles() == null
+                ? Set.of()
+                : user.getAssignedRoles();
+
+        Set<Role> activeRoles = assignedRoles.stream()
+                .filter(role -> Boolean.TRUE.equals(role.getEnabled()))
+                .collect(Collectors.toSet());
+
         if ("EMPLOYEE".equalsIgnoreCase(user.getRole())) {
 
-            Role assignedRole = user.getAssignedRole();
-
-            if (assignedRole == null ||
-                    !Boolean.TRUE.equals(assignedRole.getEnabled())) {
-
+            if (activeRoles.isEmpty()) {
                 throw new RuntimeException(
                         "No active custom role assigned to this employee");
             }
@@ -94,32 +93,38 @@ public class AuthService {
         response.put("email", user.getEmail());
         response.put("role", user.getRole());
 
-        // Employee login information
         if ("EMPLOYEE".equalsIgnoreCase(user.getRole())) {
 
-            Role assignedRole = user.getAssignedRole();
-
-            response.put("assignedRoleId", assignedRole.getId());
-            response.put("assignedRoleName", assignedRole.getName());
-
-            Set<String> permissions = assignedRole.getPermissions()
-                    .stream()
-                    .map(p -> p.getModuleCode() + "_" + p.getActionCode())
+            Set<Long> roleIds = activeRoles.stream()
+                    .map(Role::getId)
                     .collect(Collectors.toSet());
 
+            Set<String> roleNames = activeRoles.stream()
+                    .map(Role::getName)
+                    .collect(Collectors.toSet());
+
+            Set<String> permissions = activeRoles.stream()
+                    .flatMap(role -> role.getPermissions().stream())
+                    .map(permission ->
+                            permission.getModuleCode()
+                                    + "_"
+                                    + permission.getActionCode())
+                    .collect(Collectors.toSet());
+
+            response.put("assignedRoleIds", roleIds);
+            response.put("assignedRoleNames", roleNames);
             response.put("permissions", permissions);
 
         } else {
 
-            response.put("assignedRoleId", null);
-            response.put("assignedRoleName", "Super Admin");
+            response.put("assignedRoleIds", Set.of());
+            response.put("assignedRoleNames", Set.of("Super Admin"));
             response.put("permissions", Set.of("ALL"));
         }
 
         return response;
     }
 
-    // Get user by ID
     @Transactional(readOnly = true)
     public User getUserById(Long id) {
 
@@ -128,8 +133,6 @@ public class AuthService {
                         new RuntimeException("User not found with ID: " + id));
     }
 
-    // Update user profile only
-    // Role and enabled status are managed separately by Super Admin APIs.
     @Transactional
     public User updateUser(Long id, User updatedUser) {
 
@@ -154,15 +157,11 @@ public class AuthService {
                     passwordEncoder.encode(updatedUser.getPassword()));
         }
 
-        // Do not change role, assignedRole or enabled here.
-
         return userRepository.save(existing);
     }
 
-    // Delete user
     @Transactional
     public void deleteUser(Long id) {
-
         userRepository.delete(getUserById(id));
     }
 }

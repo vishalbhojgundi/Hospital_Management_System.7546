@@ -1,12 +1,13 @@
-
 package com.hospital.dto;
+
+import java.util.Set;
 
 public class EmployeeRequest {
 
     private String username;
     private String email;
     private String password;
-    private Long roleId;
+    private Set<Long> roleIds;
 
     public EmployeeRequest() {
     }
@@ -35,11 +36,11 @@ public class EmployeeRequest {
         this.password = password;
     }
 
-    public Long getRoleId() {
-        return roleId;
+    public Set<Long> getRoleIds() {
+        return roleIds;
     }
 
-    public void setRoleId(Long roleId) {
-        this.roleId = roleId;
+    public void setRoleIds(Set<Long> roleIds) {
+        this.roleIds = roleIds;
     }
 }
